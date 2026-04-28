@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scrum Pro · Refrigeración Solar · Villeta</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#060606;--bg2:#0d0d0d;--bg3:#141414;--bg4:#1c1c1c;--bg5:#232323;--bg6:#2a2a2a;
+  --b1:#181818;--b2:#242424;--b3:#333;--b4:#404040;
+  --r:#d93025;--r2:#ff3b2f;--r3:#ff7060;--r4:#ffb3ad;
+  --rglow:rgba(217,48,37,.14);--rsub:rgba(217,48,37,.05);--rborder:rgba(217,48,37,.28);
+  --t:#f0f0f0;--t2:#8a8a8a;--t3:#4a4a4a;--t4:#2a2a2a;
+  --green:#22c55e;--amber:#f59e0b;--blue:#3b82f6;--purple:#a855f7;--cyan:#06b6d4;--pink:#ec4899;
+  --g-todo:var(--t3);--g-doing:var(--amber);--g-done:var(--green);
+  --font:'Syne',sans-serif;--mono:'JetBrains Mono',monospace;
+  --rad:10px;--rad-sm:6px;--rad-lg:14px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:14px;height:100%}
+body{font-family:var(--font);background:var(--bg);color:var(--t);height:100%;overflow:hidden}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--b3);border-radius:2px}
+::-webkit-scrollbar-thumb:hover{background:var(--b4)}
+
+/* ─── SHELL ─── */
+.shell{display:flex;height:100vh;overflow:hidden}
+
+/* ─── SIDEBAR ─── */
+.sb{width:200px;flex-shrink:0;background:var(--bg2);border-right:1px solid var(--b1);display:flex;flex-direction:column;transition:width .22s ease;overflow:hidden}
+.sb.slim{width:48px}
+.sb-top{height:52px;display:flex;align-items:center;gap:9px;padding:0 12px;border-bottom:1px solid var(--b1);flex-shrink:0;overflow:hidden}
+.sb-mark{width:28px;height:28px;border-radius:6px;background:var(--r);display:grid;place-items:center;font-size:10px;font-weight:800;color:#fff;flex-shrink:0}
+.sb-info{overflow:hidden;white-space:nowrap}
+.sb-name{font-size:11px;font-weight:700}
+.sb-sub{font-size:9px;color:var(--t3);font-family:var(--mono)}
+.sb-body{flex:1;padding:8px;overflow-y:auto;overflow-x:hidden}
+.sb-section{font-size:8px;color:var(--t4);text-transform:uppercase;letter-spacing:.12em;padding:10px 6px 4px;white-space:nowrap;overflow:hidden}
+.nb{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:var(--rad-sm);cursor:pointer;border:1px solid transparent;background:transparent;color:var(--t2);font-family:var(--font);font-size:11px;font-weight:500;width:100%;text-align:left;transition:all .13s;overflow:hidden;white-space:nowrap;margin-bottom:1px}
+.nb:hover{background:var(--bg4);color:var(--t)}
+.nb.active{background:var(--rglow);border-color:var(--rborder);color:var(--r3)}
+.nb svg{width:14px;height:14px;flex-shrink:0}
+.nb-lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sb-footer{padding:8px;border-top:1px solid var(--b1);flex-shrink:0}
+.sb-toggle{width:100%;padding:7px 8px;border-radius:var(--rad-sm);border:1px solid var(--b2);background:transparent;color:var(--t3);font-size:10px;cursor:pointer;transition:all .13s;font-family:var(--font);display:flex;align-items:center;gap:7px}
+.sb-toggle:hover{border-color:var(--b3);color:var(--t2)}
+
+/* ─── MAIN ─── */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+
+/* ─── TOPBAR ─── */
+.topbar{height:52px;background:var(--bg2);border-bottom:1px solid var(--b1);display:flex;align-items:center;gap:8px;padding:0 16px;flex-shrink:0;overflow:hidden}
+.tb-sprint{font-size:10px;font-family:var(--mono);background:var(--rglow);border:1px solid var(--rborder);color:var(--r3);padding:3px 9px;border-radius:20px;white-space:nowrap;flex-shrink:0}
+.tb-div{width:1px;height:18px;background:var(--b2);flex-shrink:0}
+.gp{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.gp-track{width:80px;height:3px;background:var(--bg5);border-radius:2px}
+.gp-bar{height:100%;background:var(--r);border-radius:2px;transition:width .5s}
+.gp-pct{font-size:10px;font-family:var(--mono);font-weight:600;min-width:28px;text-align:right}
+.spacer{flex:1}
+.filter-zone{display:flex;align-items:center;gap:5px;overflow-x:auto;flex-shrink:1}
+.filter-zone::-webkit-scrollbar{display:none}
+.fsel{height:26px;padding:0 7px;border-radius:5px;border:1px solid var(--b2);background:var(--bg3);color:var(--t2);font-size:10px;font-family:var(--font);outline:none;cursor:pointer;white-space:nowrap;flex-shrink:0}
+.fpill{height:26px;padding:0 9px;border-radius:20px;border:1px solid var(--b2);background:transparent;color:var(--t2);font-size:9px;font-weight:700;cursor:pointer;transition:all .13s;white-space:nowrap;font-family:var(--font);flex-shrink:0}
+.fpill:hover{border-color:var(--b3);color:var(--t)}
+.fpill.on{background:var(--rglow);border-color:var(--rborder);color:var(--r3)}
+.btn-new{height:30px;padding:0 12px;background:var(--r);border:none;border-radius:6px;color:#fff;font-size:11px;font-weight:700;font-family:var(--font);cursor:pointer;display:flex;align-items:center;gap:5px;transition:background .13s,transform .1s;white-space:nowrap;flex-shrink:0}
+.btn-new:hover{background:var(--r2)}
+.btn-new:active{transform:scale(.97)}
+.btn-new svg{width:12px;height:12px}
+
+/* ─── SPRINT TABS ─── */
+.stabs{height:36px;background:var(--bg2);border-bottom:1px solid var(--b1);display:flex;align-items:center;gap:2px;padding:0 16px;overflow-x:auto;flex-shrink:0}
+.stabs::-webkit-scrollbar{display:none}
+.stab{height:24px;padding:0 11px;border-radius:4px;cursor:pointer;font-size:9px;font-weight:700;font-family:var(--font);border:1px solid transparent;background:transparent;color:var(--t3);transition:all .13s;white-space:nowrap;letter-spacing:.05em}
+.stab:hover{color:var(--t2);background:var(--bg4)}
+.stab.active{background:var(--rglow);border-color:var(--rborder);color:var(--r3)}
+.stab-sep{width:1px;height:14px;background:var(--b2);flex-shrink:0}
+
+/* ─── VIEWS ─── */
+.views{flex:1;overflow:hidden;display:flex;flex-direction:column;min-height:0}
+.vp{flex:1;overflow:auto;display:none;flex-direction:column}
+.vp.show{display:flex}
+
+/* ─── BOARD ─── */
+.board-outer{padding:14px 16px 20px;flex:1}
+.board{display:grid;grid-template-columns:repeat(3,minmax(270px,1fr));gap:11px;min-width:840px;align-items:start}
+.col{background:var(--bg2);border:1px solid var(--b1);border-radius:11px;display:flex;flex-direction:column;transition:border-color .13s,background .13s}
+.col.dov{border-color:var(--r);background:var(--rsub)}
+.col-head{padding:11px 13px 9px;border-bottom:1px solid var(--b1);display:flex;align-items:center;justify-content:space-between}
+.col-hl{display:flex;align-items:center;gap:6px}
+.cstrip{width:3px;height:15px;border-radius:2px;flex-shrink:0}
+.cs-todo{background:var(--t3)}.cs-doing{background:var(--amber)}.cs-done{background:var(--green)}
+.clbl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em}
+.cl-todo{color:var(--t2)}.cl-doing{color:var(--amber)}.cl-done{color:var(--green)}
+.col-cnt{font-size:9px;font-family:var(--mono);background:var(--bg4);color:var(--t2);padding:1px 6px;border-radius:9px;border:1px solid var(--b2)}
+.col-body{padding:9px;display:flex;flex-direction:column;gap:7px;min-height:30px}
+.col-add-btn{margin:0 9px 9px;padding:6px 11px;border:1px dashed var(--b2);border-radius:5px;background:transparent;color:var(--t4);font-size:10px;font-family:var(--font);cursor:pointer;text-align:left;transition:all .15s;display:flex;align-items:center;gap:4px}
+.col-add-btn:hover{border-color:var(--rborder);color:var(--r3)}
+.col-add-btn::before{content:'+';font-size:13px;font-weight:300}
+
+/* ─── CARD ─── */
+.card{background:var(--bg3);border:1px solid var(--b2);border-radius:7px;padding:11px;cursor:grab;user-select:none;position:relative;transition:transform .12s,box-shadow .12s,border-color .12s;animation:fu .18s ease}
+@keyframes fu{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.card:hover{border-color:var(--rborder);box-shadow:0 2px 14px rgba(0,0,0,.4),0 0 0 1px var(--rborder);transform:translateY(-1px)}
+.card.dragging{opacity:.25;cursor:grabbing}
+.card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:7px 0 0 7px}
+.card.p-high::before{background:var(--r2)}.card.p-medium::before{background:var(--amber)}.card.p-low::before{background:var(--t3)}
+.c-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px}
+.c-id{font-size:8px;font-family:var(--mono);font-weight:600;background:var(--rglow);color:var(--r3);border:1px solid var(--rborder);padding:1px 5px;border-radius:3px}
+.c-phase{font-size:8px;color:var(--t3);font-family:var(--mono)}
+.c-ttl{font-size:11px;font-weight:700;color:var(--t);margin-bottom:3px;line-height:1.3}
+.c-desc{font-size:10px;color:var(--t2);line-height:1.4;margin-bottom:6px}
+.c-plan{font-size:8px;color:var(--t3);font-family:var(--mono);margin-bottom:6px;display:flex;gap:6px;flex-wrap:wrap}
+.c-plan span{color:var(--t2)}
+.c-sub-row{display:flex;align-items:center;gap:5px;margin-bottom:6px}
+.csb-track{flex:1;height:2px;background:var(--bg5);border-radius:1px;overflow:hidden}
+.csb-fill{height:100%;background:var(--r3);border-radius:1px}
+.csb-lbl{font-size:7px;font-family:var(--mono);color:var(--t3)}
+/* tags */
+.c-tags{display:flex;gap:3px;flex-wrap:wrap;margin-bottom:6px}
+.ctag{font-size:7px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:1px 4px;border-radius:2px}
+.ct-a{background:rgba(99,102,241,.16);color:#a5b4fc;border:1px solid rgba(99,102,241,.22)}
+.ct-b{background:rgba(245,158,11,.16);color:#fcd34d;border:1px solid rgba(245,158,11,.22)}
+.ct-c{background:rgba(217,48,37,.16);color:var(--r3);border:1px solid var(--rborder)}
+.ct-d{background:rgba(34,197,94,.16);color:#86efac;border:1px solid rgba(34,197,94,.22)}
+.ct-x{background:rgba(59,130,246,.16);color:#93c5fd;border:1px solid rgba(59,130,246,.22)}
+.ct-custom{font-size:7px;font-weight:600;padding:1px 4px;border-radius:2px;background:rgba(168,85,247,.16);color:#d8b4fe;border:1px solid rgba(168,85,247,.22)}
+/* progress */
+.c-prog-head{display:flex;justify-content:space-between;margin-bottom:3px}
+.c-pl{font-size:7px;color:var(--t3);text-transform:uppercase;letter-spacing:.06em}
+.c-pp{font-size:8px;font-family:var(--mono);font-weight:600;color:var(--t)}
+.c-prog-track{height:2px;background:var(--bg5);border-radius:1px;overflow:hidden;margin-bottom:7px}
+.c-prog-fill{height:100%;border-radius:1px;transition:width .5s}
+.cpf-todo{background:var(--t3)}.cpf-doing{background:var(--amber)}.cpf-done{background:var(--green)}
+.c-foot{display:flex;align-items:center;justify-content:space-between}
+.c-meta{display:flex;align-items:center;gap:6px}
+.c-ico{font-size:8px;color:var(--t3);display:flex;align-items:center;gap:2px}
+.c-ico svg{width:9px;height:9px}
+.avs{display:flex}.av{width:18px;height:18px;border-radius:50%;font-size:7px;font-weight:700;display:grid;place-items:center;border:1.5px solid var(--bg3);margin-left:-4px}.av:first-child{margin-left:0}
+.empty-col{padding:16px;text-align:center;font-size:10px;color:var(--t4)}
+
+/* ─── GANTT ─── */
+.gantt-outer{padding:14px 16px;flex:1;overflow:auto}
+.gantt-header{display:flex;align-items:center;margin-bottom:4px;padding-left:200px;gap:0}
+.gantt-month{flex:1;font-size:8px;color:var(--t3);font-family:var(--mono);text-align:center}
+.gantt-row{display:flex;align-items:center;gap:8px;margin-bottom:5px;min-height:28px}
+.gr-id{width:26px;font-size:8px;font-family:var(--mono);color:var(--t3);flex-shrink:0;text-align:right}
+.gr-lbl{width:166px;font-size:9px;color:var(--t2);flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gr-track{flex:1;height:20px;background:var(--bg3);border-radius:3px;position:relative;overflow:hidden;min-width:300px;cursor:pointer}
+.gr-track:hover{background:var(--bg4)}
+.gr-bar{height:100%;border-radius:3px;position:absolute;top:0;display:flex;align-items:center;padding:0 6px;font-size:8px;font-weight:600;color:rgba(255,255,255,.85);overflow:hidden;white-space:nowrap;transition:opacity .15s}
+.gr-bar:hover{opacity:.8}
+.gr-sprint-label{width:192px;font-size:8px;font-weight:700;color:var(--r3);letter-spacing:.06em;text-transform:uppercase;flex-shrink:0}
+.gr-sprint-track{flex:1;height:4px;border-radius:2px;background:var(--rglow);border:1px solid var(--rborder);min-width:300px;position:relative}
+.gr-sprint-inner{position:absolute;top:0;bottom:0;border-radius:2px;background:var(--rborder)}
+.gantt-today-line{position:absolute;top:0;bottom:0;width:1.5px;background:var(--r2);z-index:5;opacity:.7}
+.gr-wk{position:absolute;top:0;bottom:0;width:1px;background:var(--b2);z-index:1}
+.gantt-section-title{font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--t4);padding:8px 0 3px 200px}
+
+/* ─── METRICS ─── */
+.metrics-outer{padding:14px 16px;flex:1;overflow:auto}
+.mcard-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:16px}
+.mcard{background:var(--bg2);border:1px solid var(--b1);border-radius:var(--rad);padding:14px 16px}
+.mcard-val{font-size:24px;font-weight:800;font-family:var(--mono);line-height:1}
+.mcard-lbl{font-size:8px;color:var(--t3);text-transform:uppercase;letter-spacing:.09em;margin-top:3px}
+.mcard-sub{font-size:9px;color:var(--t2);margin-top:4px}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.charts-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:16px}
+.cchart{background:var(--bg2);border:1px solid var(--b1);border-radius:var(--rad);padding:14px}
+.cchart-ttl{font-size:8px;color:var(--t2);text-transform:uppercase;letter-spacing:.09em;margin-bottom:12px;font-weight:700}
+/* velocity */
+.vel-row{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.vel-lbl{font-size:9px;font-family:var(--mono);color:var(--t2);width:52px;flex-shrink:0}
+.vel-track{flex:1;height:14px;background:var(--bg4);border-radius:3px;overflow:hidden}
+.vel-bar{height:100%;border-radius:3px;display:flex;align-items:center;padding:0 5px;font-size:8px;font-weight:700;color:#fff;transition:width .6s;min-width:0}
+.vel-pts{font-size:8px;font-family:var(--mono);color:var(--t3);width:28px;text-align:right;flex-shrink:0}
+/* workload */
+.wl-row{display:flex;align-items:center;gap:7px;margin-bottom:6px}
+.wl-av{width:22px;height:22px;border-radius:50%;font-size:8px;font-weight:700;display:grid;place-items:center;flex-shrink:0}
+.wl-name{font-size:9px;color:var(--t2);width:76px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wl-track{flex:1;height:6px;background:var(--bg4);border-radius:2px;overflow:hidden}
+.wl-bar{height:100%;border-radius:2px;transition:width .6s}
+.wl-cnt{font-size:8px;font-family:var(--mono);color:var(--t3);width:28px;text-align:right;flex-shrink:0}
+/* phase */
+.phase-row{background:var(--bg3);border-radius:5px;padding:9px 10px;margin-bottom:6px}
+.phase-name{font-size:9px;font-weight:700;margin-bottom:4px}
+.phase-track{height:3px;background:var(--bg5);border-radius:2px;overflow:hidden;margin-bottom:3px}
+.phase-bar{height:100%;border-radius:2px}
+.phase-st{font-size:8px;color:var(--t3);font-family:var(--mono)}
+/* burndown */
+.bd-svg{width:100%;height:110px}
+/* ckl by sprint */
+.ckl-sprint{margin-bottom:10px}
+.ckl-sprint-name{font-size:8px;font-weight:700;color:var(--r3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px}
+.ckl-task-row{display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid var(--b1)}
+.ckl-task-row:last-child{border:none}
+.ckl-ttl{font-size:9px;color:var(--t2);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ckl-done{font-size:8px;font-family:var(--mono);color:var(--t3);flex-shrink:0}
+.mini-prog{width:40px;height:3px;background:var(--bg5);border-radius:2px;overflow:hidden;flex-shrink:0}
+.mini-prog-fill{height:100%;border-radius:2px}
+
+/* ─── TEAM ─── */
+.team-outer{padding:14px 16px;flex:1;overflow:auto}
+.team-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.member-card{background:var(--bg2);border:1px solid var(--b1);border-radius:var(--rad);padding:14px;transition:border-color .13s;cursor:default}
+.member-card:hover{border-color:var(--b3)}
+.mc-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.mc-av{width:36px;height:36px;border-radius:50%;font-size:11px;font-weight:700;display:grid;place-items:center;flex-shrink:0}
+.mc-name{font-size:12px;font-weight:700}
+.mc-role{font-size:9px;color:var(--t2);margin-top:1px}
+.mc-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:8px}
+.mc-stat{background:var(--bg3);border-radius:4px;padding:6px;text-align:center}
+.mc-sv{font-size:13px;font-weight:700;font-family:var(--mono)}
+.mc-sl{font-size:7px;color:var(--t3);text-transform:uppercase;letter-spacing:.07em;margin-top:1px}
+.mc-task{font-size:9px;color:var(--t2);padding:3px 0;border-bottom:1px solid var(--b1);display:flex;justify-content:space-between;align-items:center}
+.mc-task:last-child{border:none}
+.mc-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+.mc-edit-btn{margin-top:8px;width:100%;padding:5px;border-radius:5px;border:1px solid var(--b2);background:transparent;color:var(--t3);font-size:9px;font-family:var(--font);cursor:pointer;transition:all .13s}
+.mc-edit-btn:hover{border-color:var(--b3);color:var(--t2)}
+.btn-add-member{background:var(--bg2);border:1px dashed var(--b2);border-radius:var(--rad);padding:14px;cursor:pointer;transition:all .15s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:120px;color:var(--t3);font-size:10px;font-family:var(--font);text-align:center}
+.btn-add-member:hover{border-color:var(--rborder);color:var(--r3)}
+.btn-add-member svg{width:20px;height:20px;opacity:.4}
+
+/* ─── MODAL ─── */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:500;display:flex;align-items:center;justify-content:center;padding:14px;opacity:0;pointer-events:none;transition:opacity .18s;backdrop-filter:blur(4px)}
+.overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--bg2);border:1px solid var(--b2);border-radius:var(--rad-lg);width:100%;max-width:600px;max-height:92vh;overflow-y:auto;transform:translateY(10px) scale(.98);transition:transform .2s}
+.modal::-webkit-scrollbar{width:3px}
+.modal::-webkit-scrollbar-thumb{background:var(--b3);border-radius:2px}
+.overlay.open .modal{transform:none}
+.modal-sm{max-width:380px}
+.mh{padding:16px 18px 12px;border-bottom:1px solid var(--b1);display:flex;align-items:flex-start;justify-content:space-between;gap:10px;position:sticky;top:0;background:var(--bg2);z-index:10;border-radius:var(--rad-lg) var(--rad-lg) 0 0}
+.mh-ttl{font-size:14px;font-weight:800}
+.mh-sub{font-size:9px;color:var(--t2);font-family:var(--mono);margin-top:2px}
+.bx{width:24px;height:24px;border-radius:5px;background:var(--bg4);border:1px solid var(--b2);color:var(--t2);font-size:12px;cursor:pointer;display:grid;place-items:center;transition:all .12s;flex-shrink:0}
+.bx:hover{color:var(--t);background:var(--bg5)}
+/* modal tabs */
+.m-tabs{display:flex;gap:2px;padding:10px 18px 0;overflow-x:auto;flex-shrink:0}
+.m-tabs::-webkit-scrollbar{display:none}
+.mtab{height:26px;padding:0 11px;border-radius:4px;cursor:pointer;font-size:9px;font-weight:700;border:1px solid transparent;background:transparent;color:var(--t3);transition:all .13s;font-family:var(--font);letter-spacing:.05em;white-space:nowrap;flex-shrink:0}
+.mtab.active{background:var(--bg4);border-color:var(--b2);color:var(--t)}
+/* panels */
+.mb{padding:14px 18px}
+.mpanel{display:none}
+.mpanel.active{display:block}
+/* form */
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px}
+.f3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
+.field{margin-bottom:12px}
+.flbl{display:block;font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--t2);margin-bottom:4px}
+.req{color:var(--r3);margin-left:2px}
+input[type=text],input[type=date],input[type=number],textarea,select{width:100%;padding:7px 9px;background:var(--bg3);border:1px solid var(--b2);border-radius:5px;color:var(--t);font-family:var(--font);font-size:11px;outline:none;transition:border-color .13s;-webkit-appearance:none}
+input:focus,textarea:focus,select:focus{border-color:var(--rborder);box-shadow:0 0 0 2px var(--rsub)}
+textarea{resize:vertical;min-height:56px;line-height:1.5}
+select option{background:var(--bg3)}
+input[type=date]::-webkit-calendar-picker-indicator{filter:invert(.4);cursor:pointer}
+input[type=range]{width:100%;accent-color:var(--r);cursor:pointer;height:18px}
+.div-line{height:1px;background:var(--b1);margin:12px 0}
+/* priority */
+.prio-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.popt{border:1px solid var(--b2);border-radius:5px;padding:6px 8px;cursor:pointer;display:flex;align-items:center;gap:6px;transition:all .13s;background:var(--bg3)}
+.popt:hover{border-color:var(--b3)}
+.popt.on{background:var(--rglow);border-color:var(--rborder)}
+.p-dot{width:5px;height:5px;border-radius:50%}
+.pd-h{background:var(--r2)}.pd-m{background:var(--amber)}.pd-l{background:var(--t3)}
+.p-lbl{font-size:9px;font-weight:700;color:var(--t2)}
+.popt.on .p-lbl{color:var(--r3)}
+/* assignees */
+.asn-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.ap{border:1px solid var(--b2);border-radius:5px;padding:6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;transition:all .13s;background:var(--bg3)}
+.ap:hover{border-color:var(--b3)}
+.ap.on{background:var(--rglow);border-color:var(--rborder)}
+.ap-av{width:24px;height:24px;border-radius:50%;font-size:8px;font-weight:700;display:grid;place-items:center;flex-shrink:0}
+.ap-lbl{font-size:8px;color:var(--t2);text-align:center;line-height:1.2}
+.ap.on .ap-lbl{color:var(--r3)}
+/* tags */
+.tags-row{display:flex;gap:5px}
+.tags-row input{flex:1}
+.btn-sm{height:30px;padding:0 10px;background:var(--bg4);border:1px solid var(--b2);border-radius:5px;color:var(--t2);font-size:10px;font-family:var(--font);cursor:pointer;transition:all .12s;white-space:nowrap;flex-shrink:0}
+.btn-sm:hover{border-color:var(--b3);color:var(--t)}
+.tags-disp{display:flex;gap:3px;flex-wrap:wrap;margin-top:5px}
+.tag-pill{font-size:8px;font-weight:600;padding:2px 7px;border-radius:3px;background:rgba(168,85,247,.16);color:#d8b4fe;border:1px solid rgba(168,85,247,.22);cursor:pointer;transition:opacity .12s}
+.tag-pill:hover{opacity:.7}
+/* AC */
+.ac-list{display:flex;flex-direction:column;gap:4px;margin-bottom:6px}
+.ac-item{display:flex;gap:5px;align-items:center}
+.ac-item input{flex:1}
+/* checklist builder */
+.ck-list{display:flex;flex-direction:column;gap:4px;margin-bottom:6px}
+.ck-item{display:flex;align-items:center;gap:6px;padding:5px 7px;background:var(--bg3);border-radius:4px;border:1px solid var(--b1)}
+.ck-cb{width:13px;height:13px;accent-color:var(--r);cursor:pointer;flex-shrink:0}
+.ck-txt{flex:1;font-size:10px;color:var(--t2)}
+.ck-txt.dk{text-decoration:line-through;color:var(--t3)}
+.ck-cat{font-size:8px;padding:1px 5px;border-radius:3px;font-weight:600;flex-shrink:0}
+.ck-del{width:20px;height:20px;border-radius:3px;background:transparent;border:none;color:var(--t3);font-size:12px;cursor:pointer;display:grid;place-items:center;transition:all .12s;flex-shrink:0}
+.ck-del:hover{background:rgba(217,48,37,.15);color:var(--r3)}
+/* subtasks */
+.sub-list{display:flex;flex-direction:column;gap:4px;margin-bottom:6px}
+.sub-item{display:flex;align-items:center;gap:6px;padding:5px 7px;background:var(--bg3);border-radius:4px;border:1px solid var(--b1)}
+.sub-cb{width:13px;height:13px;accent-color:var(--r);cursor:pointer;flex-shrink:0}
+.sub-txt{flex:1;font-size:10px;color:var(--t2)}
+.sub-txt.dk{text-decoration:line-through;color:var(--t3)}
+.sub-del{width:20px;height:20px;border-radius:3px;background:transparent;border:none;color:var(--t3);font-size:12px;cursor:pointer;display:grid;place-items:center;transition:all .12s;flex-shrink:0}
+.sub-del:hover{background:rgba(217,48,37,.15);color:var(--r3)}
+.add-row{display:flex;gap:5px;margin-top:4px}
+.add-row input{flex:1}
+/* comments */
+.cmt-list{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.cmt-item{display:flex;gap:8px}
+.cmt-av{width:26px;height:26px;border-radius:50%;font-size:8px;font-weight:700;display:grid;place-items:center;flex-shrink:0}
+.cmt-body{flex:1}
+.cmt-meta{font-size:8px;color:var(--t3);margin-bottom:2px;font-family:var(--mono)}
+.cmt-text{font-size:10px;color:var(--t2);background:var(--bg3);border-radius:4px;padding:7px 9px;line-height:1.5}
+.cmt-input-row{display:flex;gap:6px;align-items:flex-end}
+.cmt-input-row textarea{flex:1;min-height:34px;font-size:10px}
+.btn-cmt{height:32px;padding:0 11px;background:var(--r);border:none;border-radius:5px;color:#fff;font-size:10px;font-weight:700;font-family:var(--font);cursor:pointer;transition:background .13s;flex-shrink:0}
+.btn-cmt:hover{background:var(--r2)}
+/* detail */
+.dv-lbl{font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--t3);margin-bottom:3px}
+.dv-val{font-size:10px;color:var(--t);margin-bottom:10px;line-height:1.5}
+.dv-hu{background:var(--bg3);border-left:2px solid var(--r);border-radius:0 5px 5px 0;padding:8px 10px;font-size:10px;line-height:1.55;margin-bottom:10px}
+.dv-ac li{font-size:9px;color:var(--t2);display:flex;gap:6px;line-height:1.4;margin-bottom:3px}
+.dv-ac li::before{content:'';width:4px;height:4px;border-radius:50%;background:var(--r);flex-shrink:0;margin-top:4px}
+/* slider row */
+.sl-row{display:flex;align-items:center;gap:7px}
+.sl-row input[type=range]{flex:1}
+.sl-val{font-size:10px;font-family:var(--mono);font-weight:600;min-width:30px;text-align:right}
+/* footer */
+.mfoot{padding:10px 18px 14px;border-top:1px solid var(--b1);display:flex;gap:6px;background:var(--bg2);border-radius:0 0 var(--rad-lg) var(--rad-lg);position:sticky;bottom:0}
+.btn-cancel{padding:7px 14px;border-radius:5px;background:transparent;border:1px solid var(--b2);color:var(--t2);font-size:10px;font-weight:600;font-family:var(--font);cursor:pointer;transition:all .12s}
+.btn-cancel:hover{border-color:var(--b3);color:var(--t)}
+.btn-save{flex:1;padding:7px 14px;border-radius:5px;background:var(--r);border:none;color:#fff;font-size:11px;font-weight:700;font-family:var(--font);cursor:pointer;transition:background .12s}
+.btn-save:hover{background:var(--r2)}
+.btn-move{padding:7px 10px;border-radius:5px;background:var(--bg4);border:1px solid var(--b2);color:var(--t2);font-size:9px;font-weight:700;font-family:var(--font);cursor:pointer;transition:all .12s;white-space:nowrap}
+.btn-move:hover{border-color:var(--rborder);color:var(--r3)}
+/* del btn shared */
+.btn-del{width:22px;height:22px;border-radius:3px;background:var(--bg4);border:1px solid var(--b2);color:var(--t3);font-size:12px;cursor:pointer;display:grid;place-items:center;transition:all .12s;flex-shrink:0}
+.btn-del:hover{background:rgba(217,48,37,.14);color:var(--r3);border-color:var(--rborder)}
+.btn-add-item{width:100%;padding:5px 9px;border:1px dashed var(--b2);border-radius:4px;background:transparent;color:var(--t3);font-size:9px;font-family:var(--font);cursor:pointer;text-align:left;transition:all .13s;display:flex;align-items:center;gap:4px}
+.btn-add-item:hover{border-color:var(--rborder);color:var(--r3)}
+.btn-add-item::before{content:'+';font-size:12px;font-weight:300}
+
+/* ─── TOAST ─── */
+.toast{position:fixed;bottom:18px;right:18px;background:var(--bg3);border:1px solid var(--rborder);color:var(--t);padding:9px 13px;border-radius:7px;font-size:11px;z-index:9999;transform:translateY(12px);opacity:0;transition:all .22s;display:flex;align-items:center;gap:7px;box-shadow:0 5px 24px rgba(0,0,0,.55);max-width:260px}
+.toast.show{opacity:1;transform:translateY(0)}
+.td{width:5px;height:5px;border-radius:50%;background:var(--r2);flex-shrink:0}
+
+/* color swatches */
+.color-swatches{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.swatch{width:28px;height:28px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:transform .12s}
+.swatch:hover{transform:scale(1.1)}
+.swatch.sel{border-color:#fff}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- ═══ SIDEBAR ═══ -->
+<aside class="sb" id="sb">
+  <div class="sb-top">
+    <div class="sb-mark">RS</div>
+    <div class="sb-info">
+      <div class="sb-name">Refrigeración Solar</div>
+      <div class="sb-sub">Villeta · Scrum Pro</div>
+    </div>
+  </div>
+  <div class="sb-body">
+    <div class="sb-section">Vistas</div>
+    <button class="nb active" onclick="goView('board',this)">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="5" height="14" rx="1.5"/><rect x="8" y="1" width="7" height="8" rx="1.5"/><rect x="8" y="11" width="7" height="4" rx="1.5"/></svg>
+      <span class="nb-lbl">Tablero Kanban</span>
+    </button>
+    <button class="nb" onclick="goView('gantt',this)">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="1" y1="4" x2="15" y2="4"/><line x1="1" y1="8" x2="15" y2="8"/><line x1="1" y1="12" x2="15" y2="12"/><rect x="2" y="2" width="6" height="4" rx="1" fill="currentColor" opacity=".35" stroke="none"/><rect x="6" y="6" width="7" height="4" rx="1" fill="currentColor" opacity=".35" stroke="none"/></svg>
+      <span class="nb-lbl">Cronograma</span>
+    </button>
+    <button class="nb" onclick="goView('metrics',this)">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="1,13 4,8 7,10 10,4 15,7"/><line x1="1" y1="15" x2="15" y2="15"/></svg>
+      <span class="nb-lbl">Métricas</span>
+    </button>
+    <button class="nb" onclick="goView('team',this)">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6" cy="5" r="3"/><path d="M1 14c0-3 2.2-5 5-5s5 2 5 5"/><circle cx="12" cy="5" r="2"/><path d="M12 10c2 0 3 1 3 3"/></svg>
+      <span class="nb-lbl">Equipo</span>
+    </button>
+    <div class="sb-section">Sprints</div>
+    <button class="nb" onclick="jumpSprint(0,this)"><span class="nb-lbl">S1 · Planificación</span></button>
+    <button class="nb" onclick="jumpSprint(1,this)"><span class="nb-lbl">S2 · Diseño</span></button>
+    <button class="nb" onclick="jumpSprint(2,this)"><span class="nb-lbl">S3 · Instalación</span></button>
+    <button class="nb" onclick="jumpSprint(3,this)"><span class="nb-lbl">S4 · Cierre</span></button>
+    <div class="sb-section">Categorías</div>
+    <button class="nb" onclick="setPhaseFilter('a',this)"><span class="nb-lbl" style="color:#a5b4fc">● Gestión</span></button>
+    <button class="nb" onclick="setPhaseFilter('b',this)"><span class="nb-lbl" style="color:#fcd34d">● Diagnóstico</span></button>
+    <button class="nb" onclick="setPhaseFilter('c',this)"><span class="nb-lbl" style="color:var(--r3)">● Instalación</span></button>
+    <button class="nb" onclick="setPhaseFilter('d',this)"><span class="nb-lbl" style="color:#86efac">● Cierre</span></button>
+    <button class="nb" onclick="setPhaseFilter('',this)"><span class="nb-lbl">Todas</span></button>
+  </div>
+  <div class="sb-footer">
+    <button class="sb-toggle" onclick="toggleSB()">
+      <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="2" y1="4" x2="14" y2="4"/><line x1="2" y1="8" x2="10" y2="8"/><line x1="2" y1="12" x2="14" y2="12"/></svg>
+      <span>Colapsar</span>
+    </button>
+  </div>
+</aside>
+
+<!-- ═══ MAIN ═══ -->
+<div class="main">
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <span class="tb-sprint" id="spChip">Sprint 1</span>
+  <div class="tb-div"></div>
+  <div class="gp">
+    <div class="gp-track"><div class="gp-bar" id="gpBar" style="width:0%"></div></div>
+    <span class="gp-pct" id="gpPct">0%</span>
+  </div>
+  <div class="spacer"></div>
+  <div class="filter-zone">
+    <select class="fsel" id="fPhase" onchange="applyF()">
+      <option value="">Todas las fases</option>
+      <option value="a">A·Gestión</option>
+      <option value="b">B·Diagnóstico</option>
+      <option value="c">C·Instalación</option>
+      <option value="d">D·Cierre</option>
+      <option value="x">Personalizada</option>
+    </select>
+    <select class="fsel" id="fResp" onchange="applyF()">
+      <option value="">Todos</option>
+    </select>
+    <select class="fsel" id="fTag" onchange="applyF()">
+      <option value="">Etiquetas</option>
+    </select>
+    <button class="fpill" id="fp-high"   onclick="togglePF('high',this)">Alta</button>
+    <button class="fpill" id="fp-medium" onclick="togglePF('medium',this)">Media</button>
+    <button class="fpill" id="fp-low"    onclick="togglePF('low',this)">Baja</button>
+  </div>
+  <button class="btn-new" onclick="openNew()">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="8" y1="2" x2="8" y2="14"/><line x1="2" y1="8" x2="14" y2="8"/></svg>
+    Nueva tarea
+  </button>
+</div>
+
+<!-- SPRINT TABS -->
+<div class="stabs">
+  <button class="stab active" onclick="setSprint(0,this)">S1 · Planificación y diagnóstico</button>
+  <div class="stab-sep"></div>
+  <button class="stab" onclick="setSprint(1,this)">S2 · Diseño y adquisición</button>
+  <div class="stab-sep"></div>
+  <button class="stab" onclick="setSprint(2,this)">S3 · Instalación y capacitación</button>
+  <div class="stab-sep"></div>
+  <button class="stab" onclick="setSprint(3,this)">S4 · Monitoreo y cierre</button>
+</div>
+
+<!-- VIEWS -->
+<div class="views">
+
+  <!-- BOARD -->
+  <div class="vp show" id="vp-board">
+    <div class="board-outer">
+      <div class="board">
+        <div class="col" id="col-todo" ondragover="dov(event)" ondrop="ddr(event,'todo')" ondragleave="dlv(event)">
+          <div class="col-head"><div class="col-hl"><div class="cstrip cs-todo"></div><div class="clbl cl-todo">Lista de tareas</div></div><span class="col-cnt" id="cc-todo">0</span></div>
+          <div class="col-body" id="body-todo"></div>
+          <button class="col-add-btn" onclick="openNew('todo')">Añade una tarjeta</button>
+        </div>
+        <div class="col" id="col-doing" ondragover="dov(event)" ondrop="ddr(event,'doing')" ondragleave="dlv(event)">
+          <div class="col-head"><div class="col-hl"><div class="cstrip cs-doing"></div><div class="clbl cl-doing">En proceso</div></div><span class="col-cnt" id="cc-doing">0</span></div>
+          <div class="col-body" id="body-doing"></div>
+          <button class="col-add-btn" onclick="openNew('doing')">Añade una tarjeta</button>
+        </div>
+        <div class="col" id="col-done" ondragover="dov(event)" ondrop="ddr(event,'done')" ondragleave="dlv(event)">
+          <div class="col-head"><div class="col-hl"><div class="cstrip cs-done"></div><div class="clbl cl-done">Hecho</div></div><span class="col-cnt" id="cc-done">0</span></div>
+          <div class="col-body" id="body-done"></div>
+          <button class="col-add-btn" onclick="openNew('done')">Añade una tarjeta</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GANTT -->
+  <div class="vp" id="vp-gantt"><div class="gantt-outer" id="ganttWrap"></div></div>
+
+  <!-- METRICS -->
+  <div class="vp" id="vp-metrics"><div class="metrics-outer" id="metricsWrap"></div></div>
+
+  <!-- TEAM -->
+  <div class="vp" id="vp-team"><div class="team-outer" id="teamWrap"></div></div>
+
+</div>
+</div><!-- /main -->
+</div><!-- /shell -->
+
+<!-- ═══ TASK MODAL ═══ -->
+<div class="overlay" id="taskOv" onclick="if(event.target.id==='taskOv')closeTask()">
+<div class="modal" id="taskModal">
+  <div class="mh">
+    <div><div class="mh-ttl" id="mhTtl">Nueva tarea</div><div class="mh-sub" id="mhSub">Completa el formulario</div></div>
+    <button class="bx" onclick="closeTask()">✕</button>
+  </div>
+  <div class="m-tabs" id="mTabsRow" style="display:none">
+    <button class="mtab active" onclick="mTab('form',this)">Formulario</button>
+    <button class="mtab" onclick="mTab('subtasks',this)">Subtareas</button>
+    <button class="mtab" onclick="mTab('checklist',this)">Checklist</button>
+    <button class="mtab" onclick="mTab('comments',this)">Comentarios</button>
+    <button class="mtab" onclick="mTab('detail',this)">Vista previa</button>
+  </div>
+
+  <!-- FORM -->
+  <div class="mpanel active mb" id="mp-form">
+    <div class="field"><label class="flbl">Título <span class="req">*</span></label><input type="text" id="fTitle" placeholder="Nombre de la actividad..."></div>
+    <div class="field"><label class="flbl">Descripción</label><textarea id="fDesc" placeholder="Objetivo, contexto y entregable esperado..."></textarea></div>
+    <div class="field"><label class="flbl">Historia de usuario</label><textarea id="fHU" rows="2" placeholder="Como [rol], quiero [acción] para [beneficio]..."></textarea></div>
+    <div class="div-line"></div>
+    <div class="f3">
+      <div><label class="flbl">Sprint</label><select id="fSprint"><option value="0">Sprint 1</option><option value="1">Sprint 2</option><option value="2">Sprint 3</option><option value="3">Sprint 4</option></select></div>
+      <div><label class="flbl">Fase</label><select id="fPhase2"><option value="a">A·Gestión</option><option value="b">B·Diagnóstico</option><option value="c">C·Instalación</option><option value="d">D·Cierre</option><option value="x">Personalizada</option></select></div>
+      <div><label class="flbl">Columna destino</label><select id="fCol"><option value="todo">Lista de tareas</option><option value="doing">En proceso</option><option value="done">Hecho</option></select></div>
+    </div>
+    <div class="f2">
+      <div><label class="flbl">Fecha inicio</label><input type="date" id="fIni"></div>
+      <div><label class="flbl">Fecha límite</label><input type="date" id="fFin"></div>
+    </div>
+    <div class="f3">
+      <div><label class="flbl">Estimación (días)</label><input type="number" id="fEst" min="1" max="60" placeholder="7"></div>
+      <div><label class="flbl">Story points</label><input type="number" id="fPts" min="1" max="13" placeholder="5"></div>
+      <div><label class="flbl">Horas estimadas</label><input type="number" id="fHrs" min="1" max="200" placeholder="40"></div>
+    </div>
+    <div class="field">
+      <label class="flbl">Prioridad</label>
+      <div class="prio-row">
+        <div class="popt" id="po-high" onclick="setPrio('high')"><div class="p-dot pd-h"></div><span class="p-lbl">Alta</span></div>
+        <div class="popt on" id="po-medium" onclick="setPrio('medium')"><div class="p-dot pd-m"></div><span class="p-lbl">Media</span></div>
+        <div class="popt" id="po-low" onclick="setPrio('low')"><div class="p-dot pd-l"></div><span class="p-lbl">Baja</span></div>
+      </div>
+    </div>
+    <div class="field">
+      <label class="flbl">Etiquetas personalizadas</label>
+      <div class="tags-row"><input type="text" id="fTagIn" placeholder="Escribe y presiona Añadir..." onkeydown="if(event.key==='Enter'){event.preventDefault();addTag()}"><button class="btn-sm" onclick="addTag()">+ Añadir</button></div>
+      <div class="tags-disp" id="fTagsDisp"></div>
+    </div>
+    <div class="div-line"></div>
+    <div class="field">
+      <label class="flbl">Criterios de aceptación</label>
+      <div class="ac-list" id="acList"></div>
+      <button class="btn-add-item" onclick="addAC()">Añadir criterio</button>
+    </div>
+    <div class="field">
+      <label class="flbl">Responsables</label>
+      <div class="asn-grid" id="asnGrid"></div>
+    </div>
+    <div class="div-line"></div>
+    <div class="field">
+      <label class="flbl">Progreso actual — <span id="fPctLbl">0%</span></label>
+      <div class="sl-row"><input type="range" id="fProg" min="0" max="100" value="0" oninput="syncProg(this.value)"><span class="sl-val" id="fProgV">0%</span></div>
+    </div>
+  </div>
+
+  <!-- SUBTASKS -->
+  <div class="mpanel mb" id="mp-subtasks">
+    <p style="font-size:10px;color:var(--t2);margin-bottom:10px">Divide la tarea en pasos más pequeños. El progreso de la tarea se calcula automáticamente.</p>
+    <div class="sub-list" id="subList"></div>
+    <div class="add-row">
+      <input type="text" id="subIn" placeholder="Nueva subtarea..." onkeydown="if(event.key==='Enter'){event.preventDefault();addSub()}">
+      <button class="btn-sm" onclick="addSub()">+ Añadir</button>
+    </div>
+  </div>
+
+  <!-- CHECKLIST -->
+  <div class="mpanel mb" id="mp-checklist">
+    <p style="font-size:10px;color:var(--t2);margin-bottom:10px">Pasos de verificación obligatorios. Categoriza cada paso para organizar mejor el trabajo.</p>
+    <div class="ck-list" id="ckList"></div>
+    <div class="add-row" style="flex-wrap:wrap;gap:5px">
+      <input type="text" id="ckIn" placeholder="Nuevo paso..." style="flex:1;min-width:140px" onkeydown="if(event.key==='Enter'){event.preventDefault();addCk()}">
+      <select id="ckCat" style="width:110px;flex-shrink:0">
+        <option value="técnico">Técnico</option>
+        <option value="legal">Legal</option>
+        <option value="social">Social</option>
+        <option value="calidad">Calidad</option>
+        <option value="logística">Logística</option>
+        <option value="general">General</option>
+      </select>
+      <button class="btn-sm" onclick="addCk()">+ Añadir</button>
+    </div>
+  </div>
+
+  <!-- COMMENTS -->
+  <div class="mpanel mb" id="mp-comments">
+    <div class="cmt-list" id="cmtList"></div>
+    <div class="cmt-input-row">
+      <textarea id="cmtIn" placeholder="Escribe un comentario, nota o actualización..."></textarea>
+      <button class="btn-cmt" onclick="addCmt()">Enviar</button>
+    </div>
+  </div>
+
+  <!-- DETAIL -->
+  <div class="mpanel mb" id="mp-detail">
+    <div class="dv-lbl">Historia de usuario</div><div class="dv-hu" id="dvHU">—</div>
+    <div class="dv-lbl">Descripción</div><div class="dv-val" id="dvDesc">—</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:9px;margin-bottom:10px">
+      <div><div class="dv-lbl">Inicio</div><div class="dv-val" style="font-family:var(--mono);font-size:9px" id="dvIni">—</div></div>
+      <div><div class="dv-lbl">Fin</div><div class="dv-val" style="font-family:var(--mono);font-size:9px" id="dvFin">—</div></div>
+      <div><div class="dv-lbl">Días est.</div><div class="dv-val" style="font-family:var(--mono);font-size:9px" id="dvEst">—</div></div>
+      <div><div class="dv-lbl">Story pts</div><div class="dv-val" style="font-family:var(--mono);font-size:9px" id="dvPts">—</div></div>
+    </div>
+    <div class="dv-lbl">Criterios de aceptación</div><ul class="dv-ac" id="dvAC" style="margin-bottom:10px"></ul>
+    <div class="dv-lbl">Responsables</div><div class="dv-val" id="dvResp">—</div>
+    <div class="dv-lbl">Subtareas</div><div class="dv-val" id="dvSub" style="font-family:var(--mono);font-size:10px">—</div>
+    <div class="dv-lbl">Checklist</div><div class="dv-val" id="dvCk" style="font-family:var(--mono);font-size:10px">—</div>
+    <div class="dv-lbl">Etiquetas</div><div id="dvTags" style="display:flex;gap:3px;flex-wrap:wrap;margin-bottom:10px"></div>
+  </div>
+
+  <div class="mfoot">
+    <button class="btn-cancel" onclick="closeTask()">Cancelar</button>
+    <button class="btn-move" id="btnML" style="display:none" onclick="moveCard('left')">← Retroceder</button>
+    <button class="btn-save" id="btnSave" onclick="saveTask()">Guardar tarea</button>
+    <button class="btn-move" id="btnMR" style="display:none" onclick="moveCard('right')">Avanzar →</button>
+  </div>
+</div>
+</div>
+
+<!-- ═══ MEMBER MODAL ═══ -->
+<div class="overlay" id="memberOv" onclick="if(event.target.id==='memberOv')closeMember()">
+<div class="modal modal-sm" id="memberModal">
+  <div class="mh">
+    <div><div class="mh-ttl" id="mmTtl">Agregar miembro</div><div class="mh-sub">Añadir al equipo del proyecto</div></div>
+    <button class="bx" onclick="closeMember()">✕</button>
+  </div>
+  <div class="mb">
+    <div class="field"><label class="flbl">Nombre completo <span class="req">*</span></label><input type="text" id="mName" placeholder="Ej: Ana García"></div>
+    <div class="f2">
+      <div><label class="flbl">Siglas (2-3 letras) <span class="req">*</span></label><input type="text" id="mId" maxlength="3" placeholder="AG" style="text-transform:uppercase" oninput="this.value=this.value.toUpperCase()"></div>
+      <div><label class="flbl">Rol</label><input type="text" id="mRole" placeholder="Ing. Solar"></div>
+    </div>
+    <div class="field"><label class="flbl">Color del avatar</label>
+      <div class="color-swatches" id="colorSwatches"></div>
+    </div>
+  </div>
+  <div class="mfoot">
+    <button class="btn-cancel" onclick="closeMember()">Cancelar</button>
+    <button class="btn-save" onclick="saveMember()">Agregar</button>
+  </div>
+</div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><div class="td"></div><span id="toastTxt">—</span></div>
+
+<script>
+// ════════════════════════════════════════════════════
+// DATA MODEL
+// ════════════════════════════════════════════════════
+let TEAM = [
+  {id:'PO',name:'Product Owner',  role:'Product Owner',    bg:'#251a0a',color:'#f0c870'},
+  {id:'SM',name:'Scrum Master',   role:'Scrum Master',     bg:'#2a1020',color:'#e880b0'},
+  {id:'IS',name:'Ing. Solar',     role:'Ing. Solar (×2)',  bg:'#1a1a4a',color:'#a5b4fc'},
+  {id:'IE',name:'Ing. Eléctrico', role:'Ing. Eléctrico',   bg:'#2a1515',color:'#ff7070'},
+  {id:'TS',name:'Trab. Social',   role:'Trab. Social (×2)',bg:'#1a2a15',color:'#86efac'},
+  {id:'LO',name:'Logística',      role:'Logística',        bg:'#2a2010',color:'#fcd34d'},
+  {id:'CO',name:'Comunicaciones', role:'Comunicaciones',   bg:'#1a2828',color:'#67e8f9'},
+  {id:'ME',name:'Monitoreo',      role:'Monitoreo/Eval',   bg:'#201528',color:'#c4b5fd'},
+  {id:'AT',name:'Apoyo Técnico',  role:'Apoyo Técnico',    bg:'#162018',color:'#a8e890'},
+  {id:'GT',name:'Gest. Comunit.', role:'Gest. Comunitario',bg:'#281a14',color:'#f0a878'},
+];
+
+const SNAMES=['Sprint 1 · Sem 1–3','Sprint 2 · Sem 4–6','Sprint 3 · Sem 7–9','Sprint 4 · Sem 10–12'];
+const PHLBL={a:'Gestión',b:'Diagnóstico',c:'Instalación',d:'Cierre',x:'Personalizada'};
+const PHCOL={a:'#534ab7',b:'#ba7517',c:'#d93025',d:'#3b6d11',x:'#3b82f6'};
+const CK_COLORS={'técnico':'rgba(59,130,246,.25)','legal':'rgba(245,158,11,.25)','social':'rgba(34,197,94,.25)','calidad':'rgba(168,85,247,.25)','logística':'rgba(217,48,37,.25)','general':'rgba(255,255,255,.1)'};
+const CK_TEXT={'técnico':'#93c5fd','legal':'#fcd34d','social':'#86efac','calidad':'#d8b4fe','logística':'#ff7060','general':'#888'};
+
+let cards={}, uid=30;
+let cSprint=0, cView='board';
+let dragId=null, editId=null;
+let selPrio='medium', selAsn=new Set(), curTags=[];
+let prioF=new Set();
+let tmpSubs=[], tmpCk=[], tmpCmts=[];
+let selMC={bg:'#1a1a4a',color:'#a5b4fc'};
+
+// ─── SEED (24 actividades) ─────────────────────────
+const SEED=[
+  // SPRINT 1
+  {id:'A1',sprint:0,col:'done', progress:100,priority:'high',  phase:'a',pts:3, est:5, hrs:20,title:'Acta de constitución',desc:'Formalizar inicio, alcance y objetivos del proyecto ante todos los stakeholders.',hu:'Como financiador, quiero el proyecto formalizado para garantizar respaldo institucional.',ac:['Documento firmado por todos','Alcance aprobado','Stakeholders identificados'],resp:['PO','SM'],fechaIni:'2025-01-06',fechaFin:'2025-01-10',tags:[],subtasks:[{t:'Redactar borrador',d:true},{t:'Revisión ejecutiva',d:true},{t:'Firma de partes',d:true}],checklist:[{t:'Revisión legal',d:true,cat:'legal'},{t:'Aprobación junta',d:true,cat:'legal'}],comments:[{a:'SM',txt:'Acta aprobada y firmada. Proceder.',ts:'Sem 1 · Día 3'}]},
+  {id:'A2',sprint:0,col:'doing',progress:65, priority:'high',  phase:'a',pts:5, est:10,hrs:40,title:'Plan de gestión',desc:'Cronograma de 12 semanas, presupuesto, riesgos y comunicaciones.',hu:'Como SM, quiero un plan completo para coordinar el equipo de 10 personas.',ac:['Cronograma aprobado','Presupuesto validado','Riesgos identificados'],resp:['SM','PO'],fechaIni:'2025-01-08',fechaFin:'2025-01-17',tags:['urgente'],subtasks:[{t:'Cronograma 12 sem',d:true},{t:'Presupuesto detallado',d:true},{t:'Matriz de riesgos',d:false},{t:'Plan comunicaciones',d:false}],checklist:[{t:'Validar con PO',d:true,cat:'general'},{t:'Aprobar presupuesto',d:false,cat:'legal'},{t:'Firmar plan',d:false,cat:'general'}],comments:[{a:'PO',txt:'Revisar partida logística, parece subestimada.',ts:'Sem 1 · Día 4'}]},
+  {id:'B1',sprint:0,col:'todo', progress:0,  priority:'high',  phase:'b',pts:8, est:10,hrs:50,title:'Diagnóstico socioeconómico',desc:'Identificar y validar 20 hogares beneficiarios según criterios de vulnerabilidad en Villeta.',hu:'Como líder comunitario, quiero saber qué familias serán beneficiarias para garantizar equidad.',ac:['Lista 20 hogares validada','Criterios documentados','Aprobación PO'],resp:['TS'],fechaIni:'2025-01-13',fechaFin:'2025-01-24',tags:[],subtasks:[{t:'Diseñar encuesta',d:false},{t:'Visitas de campo',d:false},{t:'Análisis de datos',d:false},{t:'Informe final',d:false}],checklist:[{t:'Permiso comunidad',d:false,cat:'social'},{t:'Validación criterios',d:false,cat:'social'},{t:'Aprobación PO',d:false,cat:'general'}],comments:[]},
+  {id:'A3',sprint:0,col:'todo', progress:0,  priority:'low',   phase:'a',pts:2, est:3, hrs:12,title:'Informe avance S1',desc:'Documentación sprint 1: hitos alcanzados, KPIs y estado general.',hu:'Como financiador, quiero informes de avance para la trazabilidad.',ac:['Informe entregado','KPIs actualizados'],resp:['CO','SM'],fechaIni:'2025-01-22',fechaFin:'2025-01-24',tags:['informe'],subtasks:[{t:'Compilar datos',d:false},{t:'Redactar informe',d:false},{t:'Revisión SM',d:false}],checklist:[{t:'Revisión SM',d:false,cat:'general'}],comments:[]},
+  {id:'B0',sprint:0,col:'todo', progress:0,  priority:'medium',phase:'b',pts:3, est:5, hrs:20,title:'Plan de comunicación comunitaria',desc:'Estrategia de comunicación con la comunidad de Villeta: canales, frecuencia y responsables.',hu:'Como PO, quiero una estrategia de comunicación para mantener a la comunidad informada.',ac:['Plan aprobado','Canales definidos','Responsables asignados'],resp:['CO','TS'],fechaIni:'2025-01-13',fechaFin:'2025-01-17',tags:[],subtasks:[{t:'Mapear stakeholders',d:false},{t:'Definir canales',d:false},{t:'Redactar plan',d:false}],checklist:[{t:'Validar con comunidad',d:false,cat:'social'}],comments:[]},
+  // SPRINT 2
+  {id:'B2',sprint:1,col:'todo', progress:0,  priority:'high',  phase:'b',pts:8, est:10,hrs:40,title:'Estudio solar Villeta',desc:'Medición de irradiación solar y análisis de sombreado por predio en los 20 hogares.',hu:'Como ing. solar, quiero el estudio de irradiación para dimensionar el sistema FV.',ac:['Datos 3 meses mínimo','Mapa sombreado por hogar','Informe aprobado'],resp:['IS'],fechaIni:'2025-01-27',fechaFin:'2025-02-07',tags:['técnico'],subtasks:[{t:'Instalar sensores',d:false},{t:'Medir irradiación',d:false},{t:'Analizar sombreado',d:false},{t:'Redactar informe',d:false}],checklist:[{t:'Calibración equipos',d:false,cat:'técnico'},{t:'Revisión técnica IS',d:false,cat:'técnico'},{t:'Validar con software',d:false,cat:'técnico'}],comments:[]},
+  {id:'B3',sprint:1,col:'todo', progress:0,  priority:'high',  phase:'b',pts:8, est:10,hrs:50,title:'Diseño del sistema FV',desc:'Especificación técnica completa: panel solar, batería, controlador y refrigerador DC 12/24V.',hu:'Como familia beneficiaria, quiero que el sistema esté bien diseñado para funcionar todo el año.',ac:['Autonomía ≥ 3 días nublados','Especificación técnica completa','Simulación validada'],resp:['IS','IE'],fechaIni:'2025-02-03',fechaFin:'2025-02-14',tags:['técnico'],subtasks:[{t:'Selección paneles FV',d:false},{t:'Dimensionar baterías',d:false},{t:'Especificar controlador',d:false},{t:'Seleccionar refrigerador DC',d:false},{t:'Simulación del sistema',d:false}],checklist:[{t:'Revisión ing. eléctrico',d:false,cat:'técnico'},{t:'Validación normativa',d:false,cat:'técnico'},{t:'Aprobación PO',d:false,cat:'general'}],comments:[]},
+  {id:'B4',sprint:1,col:'todo', progress:0,  priority:'medium',phase:'b',pts:3, est:8, hrs:24,title:'Permisos y licencias',desc:'Trámite de permisos municipales y licencias para instalación solar en viviendas.',hu:'Como director de proyecto, quiero los permisos en regla para evitar paralizaciones.',ac:['Permiso municipal otorgado','Licencias vigentes','Seguro de obra activo'],resp:['PO','CO'],fechaIni:'2025-01-27',fechaFin:'2025-02-07',tags:['legal'],subtasks:[{t:'Identificar requisitos',d:false},{t:'Radicar solicitudes',d:false},{t:'Seguimiento trámite',d:false}],checklist:[{t:'Revisión jurídica',d:false,cat:'legal'},{t:'Pago de tasas',d:false,cat:'legal'},{t:'Verificar vigencia',d:false,cat:'legal'}],comments:[]},
+  {id:'C1',sprint:1,col:'todo', progress:0,  priority:'medium',phase:'c',pts:3, est:5, hrs:20,title:'Adquisición de equipos',desc:'Compra y recepción en Villeta de paneles, baterías, controladores y refrigeradores DC.',hu:'Como coordinador logístico, quiero equipos a tiempo para no retrasar la instalación.',ac:['Equipos en Villeta','Acta recepción firmada','Sin defectos visibles'],resp:['LO'],fechaIni:'2025-02-10',fechaFin:'2025-02-14',tags:[],subtasks:[{t:'Solicitar cotizaciones',d:false},{t:'Seleccionar proveedor',d:false},{t:'Gestionar compra',d:false},{t:'Recibir y verificar equipos',d:false}],checklist:[{t:'Verificar especificaciones',d:false,cat:'técnico'},{t:'Control calidad recepción',d:false,cat:'calidad'},{t:'Acta de recibo',d:false,cat:'logística'}],comments:[]},
+  {id:'B5',sprint:1,col:'todo', progress:0,  priority:'medium',phase:'b',pts:5, est:7, hrs:28,title:'Línea base socioeconómica',desc:'Registro de indicadores base de seguridad alimentaria y gasto energético por hogar.',hu:'Como evaluador, quiero datos base para medir el impacto del proyecto al finalizar.',ac:['Datos base de los 20 hogares','Indicadores documentados','Base de datos creada'],resp:['ME','TS'],fechaIni:'2025-01-27',fechaFin:'2025-02-07',tags:['monitoreo'],subtasks:[{t:'Diseñar instrumentos',d:false},{t:'Aplicar encuestas',d:false},{t:'Crear base de datos',d:false}],checklist:[{t:'Validación estadística',d:false,cat:'técnico'},{t:'Aprobación metodológica',d:false,cat:'general'}],comments:[]},
+  // SPRINT 3
+  {id:'C2',sprint:2,col:'todo', progress:0,  priority:'high',  phase:'c',pts:13,est:10,hrs:80,title:'Instalación solar y eléctrica',desc:'Montaje de paneles FV en techos, cableado completo y conexión de controlador y refrigerador.',hu:'Como familia beneficiaria, quiero que mi sistema esté instalado para conservar alimentos.',ac:['Panel en cada techo','Cableado correcto y seguro','Refrigerador operando ≤ 4 °C'],resp:['IS','IE'],fechaIni:'2025-02-17',fechaFin:'2025-02-28',tags:['campo'],subtasks:[{t:'Preparar superficies',d:false},{t:'Instalar paneles',d:false},{t:'Tender cableado',d:false},{t:'Instalar controlador',d:false},{t:'Conectar refrigerador',d:false},{t:'Configurar sistema',d:false}],checklist:[{t:'EPI en campo',d:false,cat:'técnico'},{t:'Prueba de voltaje',d:false,cat:'técnico'},{t:'Verificar temperatura',d:false,cat:'calidad'},{t:'Acta por hogar',d:false,cat:'general'}],comments:[]},
+  {id:'C3',sprint:2,col:'todo', progress:0,  priority:'high',  phase:'c',pts:5, est:5, hrs:30,title:'Pruebas y puesta en marcha',desc:'Validación con pruebas de carga real de 24 horas en todos los hogares instalados.',hu:'Como ing. eléctrico, quiero validar el sistema para garantizar su seguridad.',ac:['Prueba 24h exitosa','Sin sobre-voltaje','Acta de puesta en marcha firmada'],resp:['IE','AT'],fechaIni:'2025-02-28',fechaFin:'2025-03-07',tags:['campo','calidad'],subtasks:[{t:'Protocolo de pruebas',d:false},{t:'Prueba de carga 24h',d:false},{t:'Monitoreo y registro',d:false},{t:'Actas de entrega',d:false}],checklist:[{t:'Protocolo aprobado IE',d:false,cat:'técnico'},{t:'Sin sobre-voltaje',d:false,cat:'técnico'},{t:'Sin cortocircuito',d:false,cat:'técnico'},{t:'Temp. refrigerador ≤ 4°C',d:false,cat:'calidad'}],comments:[]},
+  {id:'C4',sprint:2,col:'todo', progress:0,  priority:'medium',phase:'c',pts:3, est:4, hrs:16,title:'Control de calidad instalaciones',desc:'Inspección técnica independiente de cada instalación antes de la entrega oficial.',hu:'Como PO, quiero garantizar la calidad antes de entregar a las familias.',ac:['100% instalaciones inspeccionadas','Informe de calidad emitido','No conformidades cerradas'],resp:['AT','IE'],fechaIni:'2025-03-03',fechaFin:'2025-03-07',tags:['calidad'],subtasks:[{t:'Contratar inspector',d:false},{t:'Visita por hogar',d:false},{t:'Informe calidad',d:false},{t:'Cerrar no conformidades',d:false}],checklist:[{t:'Checklist técnico',d:false,cat:'calidad'},{t:'Firma inspector externo',d:false,cat:'calidad'}],comments:[]},
+  {id:'D1',sprint:2,col:'todo', progress:0,  priority:'medium',phase:'d',pts:5, est:10,hrs:40,title:'Capacitación beneficiarios',desc:'Talleres de uso, operación y mantenimiento básico del sistema solar fotovoltaico.',hu:'Como miembro de la comunidad, quiero saber usar el sistema para no depender de técnicos.',ac:['100% beneficiarios capacitados','Manual entregado','Evaluación aprobada ≥ 80%'],resp:['TS','CO'],fechaIni:'2025-03-03',fechaFin:'2025-03-14',tags:[],subtasks:[{t:'Material didáctico',d:false},{t:'Taller hogares 1–7',d:false},{t:'Taller hogares 8–14',d:false},{t:'Taller hogares 15–20',d:false},{t:'Evaluaciones',d:false}],checklist:[{t:'Material listo y aprobado',d:false,cat:'social'},{t:'Actas de asistencia',d:false,cat:'social'},{t:'Evaluaciones aplicadas',d:false,cat:'social'}],comments:[]},
+  {id:'D0',sprint:2,col:'todo', progress:0,  priority:'low',   phase:'d',pts:3, est:5, hrs:20,title:'Manual de operación y mantenimiento',desc:'Documento técnico simplificado para usuarios y gestores comunitarios.',hu:'Como gestor comunitario, quiero un manual claro para resolver problemas sin ayuda externa.',ac:['Manual redactado y aprobado','Versión impresa entregada','Versión digital disponible'],resp:['CO','IS'],fechaIni:'2025-02-24',fechaFin:'2025-03-03',tags:[],subtasks:[{t:'Contenido técnico IS',d:false},{t:'Edición CO',d:false},{t:'Revisión con usuarios',d:false},{t:'Impresión y distribución',d:false}],checklist:[{t:'Revisión técnica IS',d:false,cat:'técnico'},{t:'Legibilidad validada',d:false,cat:'social'}],comments:[]},
+  // SPRINT 4
+  {id:'D2',sprint:3,col:'todo', progress:0,  priority:'medium',phase:'d',pts:5, est:10,hrs:40,title:'Monitoreo de indicadores',desc:'Medición de ahorro energético, reducción gasto y seguridad alimentaria en los 20 hogares.',hu:'Como financiador, quiero indicadores reales para evaluar la sostenibilidad.',ac:['Datos ahorro energético medidos','Gasto mensual comparado','Encuestas ≥ 80% satisfacción'],resp:['ME','TS'],fechaIni:'2025-03-17',fechaFin:'2025-03-28',tags:['monitoreo'],subtasks:[{t:'Instalar medidores',d:false},{t:'Recolección datos semana 1',d:false},{t:'Recolección datos semana 2',d:false},{t:'Análisis comparativo',d:false}],checklist:[{t:'Línea base cargada',d:false,cat:'técnico'},{t:'Datos validados',d:false,cat:'técnico'},{t:'Informe preliminar',d:false,cat:'general'}],comments:[]},
+  {id:'D3',sprint:3,col:'todo', progress:0,  priority:'medium',phase:'d',pts:3, est:5, hrs:24,title:'Informe de cierre',desc:'Documento final con lecciones aprendidas, resultados cuantitativos e impacto social.',hu:'Como financiador, quiero el informe de cierre para evaluar el impacto total del proyecto.',ac:['Informe aprobado por PO','Lecciones documentadas','Entregables archivados'],resp:['PO','SM','CO'],fechaIni:'2025-03-31',fechaFin:'2025-04-04',tags:['informe'],subtasks:[{t:'Compilar resultados',d:false},{t:'Redactar lecciones',d:false},{t:'Revisión ejecutiva',d:false},{t:'Versión final firmada',d:false}],checklist:[{t:'Revisión PO',d:false,cat:'general'},{t:'Firma final PO y SM',d:false,cat:'legal'}],comments:[]},
+  {id:'D4',sprint:3,col:'todo', progress:0,  priority:'medium',phase:'d',pts:5, est:8, hrs:32,title:'Gestores comunitarios',desc:'Formación y certificación de 4 gestores locales para mantenimiento continuo del sistema.',hu:'Como comunidad, quiero gestores propios para garantizar la continuidad sin intervención externa.',ac:['4 gestores certificados','Protocolo de mantenimiento entregado','Red de comunicación activa'],resp:['GT','TS'],fechaIni:'2025-03-17',fechaFin:'2025-03-28',tags:['comunidad'],subtasks:[{t:'Seleccionar candidatos',d:false},{t:'Programa de formación',d:false},{t:'Práctica supervisada',d:false},{t:'Certificación',d:false}],checklist:[{t:'Convocatoria abierta',d:false,cat:'social'},{t:'Material de formación',d:false,cat:'social'},{t:'Evaluación final',d:false,cat:'social'}],comments:[]},
+  {id:'A4',sprint:3,col:'todo', progress:0,  priority:'low',   phase:'a',pts:3, est:5, hrs:20,title:'Evaluación final del proyecto',desc:'Evaluación de impacto total, cierre financiero y acto formal de entrega a la comunidad.',hu:'Como PO, quiero una evaluación completa para presentar a los financiadores y la comunidad.',ac:['Evaluación aprobada','Cierre financiero limpio','Acto formal de entrega'],resp:['PO','SM'],fechaIni:'2025-03-31',fechaFin:'2025-04-04',tags:[],subtasks:[{t:'Cierre financiero',d:false},{t:'Evaluación de impacto',d:false},{t:'Organizar acto entrega',d:false},{t:'Entrega oficial',d:false}],checklist:[{t:'Auditoría presupuestal',d:false,cat:'legal'},{t:'Aprobación junta',d:false,cat:'legal'},{t:'Comunicado prensa',d:false,cat:'social'}],comments:[]},
+  {id:'D5',sprint:3,col:'todo', progress:0,  priority:'low',   phase:'d',pts:2, est:4, hrs:16,title:'Sistematización de la experiencia',desc:'Documentar el proceso completo para replicar el modelo en otros municipios de Cundinamarca.',hu:'Como institución, quiero la experiencia sistematizada para escalar el modelo a otros municipios.',ac:['Documento de sistematización','Modelo de replicación definido','Publicación digital'],resp:['CO','PO'],fechaIni:'2025-03-24',fechaFin:'2025-04-04',tags:['replicabilidad'],subtasks:[{t:'Entrevistas al equipo',d:false},{t:'Redacción sistematización',d:false},{t:'Diseño del modelo',d:false},{t:'Publicación',d:false}],checklist:[{t:'Revisión metodológica',d:false,cat:'general'},{t:'Aprobación PO',d:false,cat:'general'}],comments:[]},
+  {id:'A5',sprint:3,col:'todo', progress:0,  priority:'low',   phase:'a',pts:2, est:3, hrs:12,title:'Cierre administrativo',desc:'Liquidación de contratos, archivo documental y cierre de cuentas del proyecto.',hu:'Como director, quiero el cierre administrativo completo para liberar responsabilidades.',ac:['Contratos liquidados','Archivo documental completo','Cuentas saldadas'],resp:['SM','LO'],fechaIni:'2025-03-31',fechaFin:'2025-04-04',tags:[],subtasks:[{t:'Liquidar contratos',d:false},{t:'Archivar documentos',d:false},{t:'Cerrar cuentas',d:false}],checklist:[{t:'Revisión contable',d:false,cat:'legal'},{t:'Firma liquidaciones',d:false,cat:'legal'}],comments:[]},
+];
+
+function initData(){
+  SEED.forEach(c=>{
+    cards[c.id]={
+      ...c,
+      subtasks:c.subtasks.map(s=>({t:s.t,d:s.d})),
+      checklist:c.checklist.map(k=>({t:k.t,d:k.d,cat:k.cat})),
+      comments:c.comments.map(x=>({...x})),
+      tags:[...(c.tags||[])],
+    };
+  });
+}
+
+// ════════════════════════════════════════════════════
+// RENDER
+// ════════════════════════════════════════════════════
+function render(){
+  updateGlobal();
+  buildFilterResp();
+  buildFilterTag();
+  if(cView==='board')   renderBoard();
+  else if(cView==='gantt')   renderGantt();
+  else if(cView==='metrics') renderMetrics();
+  else if(cView==='team')    renderTeam();
+}
+
+function filtered(){
+  const mine=Object.values(cards).filter(c=>c.sprint===cSprint);
+  const ph=document.getElementById('fPhase').value;
+  const rp=document.getElementById('fResp').value;
+  const tg=document.getElementById('fTag').value;
+  return mine.filter(c=>{
+    if(ph&&c.phase!==ph) return false;
+    if(rp&&!(c.resp||[]).includes(rp)) return false;
+    if(tg&&!(c.tags||[]).includes(tg)) return false;
+    if(prioF.size&&!prioF.has(c.priority)) return false;
+    return true;
+  });
+}
+
+function renderBoard(){
+  ['todo','doing','done'].forEach(col=>{document.getElementById('body-'+col).innerHTML='';});
+  const fc=filtered();
+  if(!fc.length){
+    ['todo','doing','done'].forEach(col=>{document.getElementById('body-'+col).innerHTML='<div class="empty-col">Sin tarjetas</div>';});
+  } else {
+    fc.forEach(c=>document.getElementById('body-'+c.col).appendChild(mkCard(c)));
+  }
+  ['todo','doing','done'].forEach(col=>{
+    document.getElementById('cc-'+col).textContent=fc.filter(c=>c.col===col).length;
+  });
+}
+
+function mkCard(c){
+  const cf=c.col==='done'?'cpf-done':c.col==='doing'?'cpf-doing':'cpf-todo';
+  const ph=PHLBL[c.phase]||c.phase;
+  const tc='ct-'+(c.phase||'x');
+  const avH=(c.resp||[]).slice(0,4).map(id=>{const m=TEAM.find(t=>t.id===id)||{bg:'#222',color:'#aaa'};return`<div class="av" style="background:${m.bg};color:${m.color}" title="${m.role||id}">${id}</div>`;}).join('');
+  const planParts=[];
+  if(c.fechaFin) planParts.push(`Fin: <span>${fmtDate(c.fechaFin)}</span>`);
+  if(c.est)      planParts.push(`${c.est}d`);
+  if(c.pts)      planParts.push(`${c.pts}pts`);
+  const dS=(c.subtasks||[]).filter(s=>s.d).length, tS=(c.subtasks||[]).length;
+  const dK=(c.checklist||[]).filter(k=>k.d).length, tK=(c.checklist||[]).length;
+  const cmN=(c.comments||[]).length;
+  const cTags=(c.tags||[]).filter(Boolean);
+  const el=document.createElement('div');
+  el.className=`card p-${c.priority}`;
+  el.id='card-'+c.id;
+  el.draggable=true;
+  el.innerHTML=`
+    <div class="c-top"><span class="c-id">${c.id}</span><span class="c-phase">${ph}</span></div>
+    <div class="c-ttl">${c.title}</div>
+    <div class="c-desc">${trunc(c.desc,75)}</div>
+    ${planParts.length?`<div class="c-plan">${planParts.join(' · ')}</div>`:''}
+    ${tS?`<div class="c-sub-row"><div class="csb-track"><div class="csb-fill" style="width:${Math.round(dS/tS*100)}%"></div></div><span class="csb-lbl">${dS}/${tS} subtareas</span></div>`:''}
+    <div class="c-tags">
+      <span class="ctag ${tc}">Fase ${c.phase.toUpperCase()}</span>
+      ${cTags.map(t=>`<span class="ct-custom">${t}</span>`).join('')}
+    </div>
+    <div class="c-prog-head"><span class="c-pl">Progreso</span><span class="c-pp">${c.progress}%</span></div>
+    <div class="c-prog-track"><div class="c-prog-fill ${cf}" style="width:${c.progress}%"></div></div>
+    <div class="c-foot">
+      <div class="c-meta">
+        ${tK?`<span class="c-ico"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="1,1 9,1 9,7 5,7 2,10 2,7 1,7 1,1"/></svg>${dK}/${tK}</span>`:''}
+        ${cmN?`<span class="c-ico"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="5" cy="5" r="4"/></svg>${cmN}</span>`:''}
+      </div>
+      <div class="avs">${avH}</div>
+    </div>`;
+  el.addEventListener('dragstart',e=>{dragId=c.id;setTimeout(()=>el.classList.add('dragging'),0);});
+  el.addEventListener('dragend',()=>el.classList.remove('dragging'));
+  el.addEventListener('click',()=>openEdit(c.id));
+  return el;
+}
+
+// ─── GANTT ────────────────────────────────
+function renderGantt(){
+  const wrap=document.getElementById('ganttWrap');
+  const allC=Object.values(cards).filter(c=>c.fechaIni&&c.fechaFin);
+  const pStart=new Date('2025-01-06'), pEnd=new Date('2025-04-04');
+  const totalD=(pEnd-pStart)/(86400000);
+  const months=['Enero','Febrero','Marzo','Abril'];
+
+  let html=`<div class="gantt-header">${months.map(m=>`<div class="gantt-month">${m} 2025</div>`).join('')}</div>`;
+
+  // Sprint bands
+  const sprints=[
+    {n:'S1 · Planificación',s:'2025-01-06',e:'2025-01-24'},
+    {n:'S2 · Diseño',       s:'2025-01-27',e:'2025-02-14'},
+    {n:'S3 · Instalación',  s:'2025-02-17',e:'2025-03-14'},
+    {n:'S4 · Cierre',       s:'2025-03-17',e:'2025-04-04'},
+  ];
+  sprints.forEach((sp,i)=>{
+    const sd=new Date(sp.s),ed=new Date(sp.e);
+    const left=((sd-pStart)/86400000/totalD*100).toFixed(2);
+    const width=(((ed-sd)/86400000)/totalD*100).toFixed(2);
+    html+=`<div class="gantt-row">
+      <div class="gr-sprint-label">${sp.n}</div>
+      <div class="gr-sprint-track">
+        <div class="gr-sprint-inner" style="left:${left}%;width:${width}%"></div>
+      </div>
+    </div>`;
+  });
+  html+='<div style="height:6px"></div>';
+
+  // Cards by sprint
+  [0,1,2,3].forEach(si=>{
+    const sc=allC.filter(c=>c.sprint===si).sort((a,b)=>new Date(a.fechaIni)-new Date(b.fechaIni));
+    if(!sc.length) return;
+    html+=`<div class="gantt-section-title">${sprints[si].n}</div>`;
+    sc.forEach(c=>{
+      const sd=new Date(c.fechaIni),ed=new Date(c.fechaFin);
+      const left=Math.max(0,((sd-pStart)/86400000)/totalD*100).toFixed(2);
+      const width=Math.max(1.5,(((ed-sd)/86400000)/totalD*100)).toFixed(2);
+      const col=PHCOL[c.phase]||'#888';
+      const op=c.col==='done'?'1':c.col==='doing'?'.85':'.5';
+      const pW=c.progress;
+      html+=`<div class="gantt-row">
+        <div class="gr-id">${c.id}</div>
+        <div class="gr-lbl" title="${c.title}">${c.title}</div>
+        <div class="gr-track" onclick="openEdit('${c.id}')">
+          <div class="gr-bar" style="left:${left}%;width:${width}%;background:${col};opacity:${op}">
+            <div style="position:absolute;left:0;top:0;bottom:0;width:${pW}%;background:rgba(255,255,255,.15);border-radius:inherit"></div>
+            ${parseFloat(width)>5?c.id:''}
+          </div>
+        </div>
+      </div>`;
+    });
+  });
+  wrap.innerHTML=html;
+}
+
+// ─── METRICS ──────────────────────────────
+function renderMetrics(){
+  const all=Object.values(cards);
+  const done=all.filter(c=>c.col==='done').length;
+  const doing=all.filter(c=>c.col==='doing').length;
+  const todo=all.filter(c=>c.col==='todo').length;
+  const pct=all.length?Math.round(done/all.length*100):0;
+  const tPts=all.reduce((s,c)=>s+(c.pts||0),0);
+  const dPts=all.filter(c=>c.col==='done').reduce((s,c)=>s+(c.pts||0),0);
+  const tHrs=all.reduce((s,c)=>s+(c.hrs||0),0);
+  const dHrs=all.filter(c=>c.col==='done').reduce((s,c)=>s+(c.hrs||0),0);
+
+  const velD=[0,1,2,3].map(si=>{
+    const sc=Object.values(cards).filter(c=>c.sprint===si);
+    return{done:sc.filter(c=>c.col==='done').length,total:sc.length,pts:sc.filter(c=>c.col==='done').reduce((s,c)=>s+(c.pts||0),0)};
+  });
+
+  const wlD=TEAM.map(m=>{
+    const t=all.filter(c=>(c.resp||[]).includes(m.id));
+    return{...m,total:t.length,done:t.filter(c=>c.col==='done').length,pts:t.filter(c=>c.col==='done').reduce((s,c)=>s+(c.pts||0),0)};
+  }).filter(m=>m.total>0).sort((a,b)=>b.total-a.total);
+  const mxWL=Math.max(...wlD.map(w=>w.total),1);
+
+  const phD=['a','b','c','d'].map(p=>{
+    const pc=all.filter(c=>c.phase===p);
+    return{p,lbl:PHLBL[p],total:pc.length,done:pc.filter(c=>c.col==='done').length,pts:pc.reduce((s,c)=>s+(c.pts||0),0)};
+  });
+
+  // Tag frequency
+  const tagFreq={};
+  all.forEach(c=>(c.tags||[]).forEach(t=>{if(t)tagFreq[t]=(tagFreq[t]||0)+1;}));
+  const topTags=Object.entries(tagFreq).sort((a,b)=>b[1]-a[1]).slice(0,6);
+
+  // Checklist completion by sprint
+  const ckSprintD=[0,1,2,3].map(si=>{
+    const sc=Object.values(cards).filter(c=>c.sprint===si);
+    const total=sc.reduce((s,c)=>s+(c.checklist||[]).length,0);
+    const done2=sc.reduce((s,c)=>s+(c.checklist||[]).filter(k=>k.d).length,0);
+    return{total,done:done2};
+  });
+
+  // Burndown pts acum
+  const bdPts=[0,1,2,3].map(si=>{
+    const p=velD.slice(0,si+1).reduce((s,v)=>s+v.pts,0);
+    return{x:si,y:p};
+  });
+  const mxBD=Math.max(tPts,1);
+
+  const w=document.getElementById('metricsWrap');
+  w.innerHTML=`
+  <div class="mcard-grid">
+    <div class="mcard"><div class="mcard-val">${all.length}</div><div class="mcard-lbl">Total tareas</div><div class="mcard-sub">4 sprints · 10 personas</div></div>
+    <div class="mcard"><div class="mcard-val" style="color:var(--green)">${done}</div><div class="mcard-lbl">Completadas</div><div class="mcard-sub">${pct}% del total</div></div>
+    <div class="mcard"><div class="mcard-val" style="color:var(--amber)">${doing}</div><div class="mcard-lbl">En proceso</div><div class="mcard-sub">${todo} pendientes</div></div>
+    <div class="mcard"><div class="mcard-val" style="color:var(--r3)">${dPts}/${tPts}</div><div class="mcard-lbl">Story Points</div><div class="mcard-sub">Velocidad acum.</div></div>
+    <div class="mcard"><div class="mcard-val" style="color:var(--cyan)">${dHrs}h/${tHrs}h</div><div class="mcard-lbl">Horas</div><div class="mcard-sub">Esfuerzo registrado</div></div>
+  </div>
+  <div class="charts">
+    <div class="cchart">
+      <div class="cchart-ttl">Velocidad por sprint</div>
+      ${velD.map((v,i)=>`<div class="vel-row">
+        <span class="vel-lbl">Sprint ${i+1}</span>
+        <div class="vel-track"><div class="vel-bar" style="width:${v.total?Math.round(v.done/v.total*100):0}%;background:${v.done===v.total&&v.total?'var(--green)':'var(--r)'}">${v.done}/${v.total}</div></div>
+        <span class="vel-pts">${v.pts}pts</span>
+      </div>`).join('')}
+    </div>
+    <div class="cchart">
+      <div class="cchart-ttl">Carga de trabajo por rol</div>
+      ${wlD.slice(0,8).map(w=>`<div class="wl-row">
+        <div class="wl-av" style="background:${w.bg};color:${w.color}">${w.id}</div>
+        <div class="wl-name">${w.name}</div>
+        <div class="wl-track"><div class="wl-bar" style="width:${Math.round(w.total/mxWL*100)}%;background:${w.color}"></div></div>
+        <div class="wl-cnt">${w.done}/${w.total}</div>
+      </div>`).join('')}
+    </div>
+  </div>
+  <div class="charts-3">
+    <div class="cchart">
+      <div class="cchart-ttl">Progreso por fase</div>
+      ${phD.map(p=>`<div class="phase-row">
+        <div class="phase-name" style="color:${PHCOL[p.p]}">${p.lbl}</div>
+        <div class="phase-track"><div class="phase-bar" style="width:${p.total?Math.round(p.done/p.total*100):0}%;background:${PHCOL[p.p]}"></div></div>
+        <div class="phase-st">${p.done}/${p.total} · ${p.pts}pts</div>
+      </div>`).join('')}
+    </div>
+    <div class="cchart">
+      <div class="cchart-ttl">Burndown story points</div>
+      <svg class="bd-svg" viewBox="0 0 260 100" preserveAspectRatio="none">
+        ${(()=>{
+          const pts=bdPts.map((p,i)=>({x:10+i*(240/3),y:90-Math.round(p.y/mxBD*80)}));
+          const path=pts.map((p,i)=>(i?'L':'M')+p.x+' '+p.y).join(' ');
+          return`<defs><linearGradient id="bdg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#d93025" stop-opacity=".28"/><stop offset="100%" stop-color="#d93025" stop-opacity="0"/></linearGradient></defs>
+          <path d="${path} L${pts[pts.length-1].x} 90 L10 90 Z" fill="url(#bdg)"/>
+          <path d="${path}" fill="none" stroke="#d93025" stroke-width="1.5" stroke-linecap="round"/>
+          ${pts.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="3" fill="#d93025"/>`).join('')}
+          <line x1="10" y1="90" x2="250" y2="90" stroke="var(--b2)" stroke-width=".5"/>
+          ${['S1','S2','S3','S4'].map((s,i)=>`<text x="${10+i*80}" y="99" font-size="7" fill="#444" font-family="monospace">${s}</text>`).join('')}`;
+        })()}
+      </svg>
+    </div>
+    <div class="cchart">
+      <div class="cchart-ttl">Etiquetas más usadas</div>
+      ${topTags.length?topTags.map(([t,n])=>`<div class="vel-row">
+        <span class="vel-lbl" style="color:var(--t)">${t}</span>
+        <div class="vel-track" style="height:10px"><div class="vel-bar" style="width:${Math.round(n/topTags[0][1]*100)}%;background:var(--purple);height:100%">${n}</div></div>
+      </div>`).join(''):`<div style="font-size:10px;color:var(--t4);padding:10px 0">Sin etiquetas aún</div>`}
+    </div>
+  </div>
+  <div class="cchart">
+    <div class="cchart-ttl">Checklist completado por sprint</div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
+      ${ckSprintD.map((k,i)=>`<div style="background:var(--bg3);border-radius:5px;padding:10px">
+        <div style="font-size:16px;font-weight:800;font-family:var(--mono);color:var(--t)">${k.total?Math.round(k.done/k.total*100):0}%</div>
+        <div style="font-size:8px;color:var(--t3);margin-top:2px">Sprint ${i+1}</div>
+        <div style="height:3px;background:var(--bg5);border-radius:2px;margin-top:5px;overflow:hidden"><div style="height:100%;background:var(--green);width:${k.total?Math.round(k.done/k.total*100):0}%;border-radius:2px"></div></div>
+        <div style="font-size:8px;color:var(--t3);margin-top:3px;font-family:var(--mono)">${k.done}/${k.total}</div>
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+// ─── TEAM ─────────────────────────────────
+function renderTeam(){
+  const all=Object.values(cards);
+  let html='<div class="team-grid">';
+  TEAM.forEach(m=>{
+    const tasks=all.filter(c=>(c.resp||[]).includes(m.id));
+    const done=tasks.filter(c=>c.col==='done').length;
+    const pts=tasks.filter(c=>c.col==='done').reduce((s,c)=>s+(c.pts||0),0);
+    const hrs=tasks.reduce((s,c)=>s+(c.hrs||0),0);
+    html+=`<div class="member-card">
+      <div class="mc-top">
+        <div class="mc-av" style="background:${m.bg};color:${m.color}">${m.id}</div>
+        <div><div class="mc-name">${m.name}</div><div class="mc-role">${m.role}</div></div>
+      </div>
+      <div class="mc-stats">
+        <div class="mc-stat"><div class="mc-sv">${tasks.length}</div><div class="mc-sl">Tareas</div></div>
+        <div class="mc-stat"><div class="mc-sv" style="color:var(--green)">${done}</div><div class="mc-sl">Hechas</div></div>
+        <div class="mc-stat"><div class="mc-sv" style="color:var(--r3)">${pts}pts</div><div class="mc-sl">Velocidad</div></div>
+      </div>
+      ${tasks.slice(0,3).map(t=>`<div class="mc-task">
+        <div style="display:flex;align-items:center;gap:5px;overflow:hidden">
+          <div class="mc-dot" style="background:${t.col==='done'?'var(--green)':t.col==='doing'?'var(--amber)':'var(--t4)'}"></div>
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${t.id} · ${trunc(t.title,20)}</span>
+        </div>
+        <span style="font-size:8px;font-family:var(--mono);color:var(--t3);flex-shrink:0">${t.pts||0}pts</span>
+      </div>`).join('')}
+      ${tasks.length>3?`<div style="font-size:8px;color:var(--t4);padding-top:3px">+${tasks.length-3} tareas más</div>`:''}
+      <div style="margin-top:8px;height:3px;background:var(--bg4);border-radius:2px;overflow:hidden">
+        <div style="height:100%;background:${m.color};width:${tasks.length?Math.round(done/tasks.length*100):0}%;border-radius:2px"></div>
+      </div>
+      <div style="font-size:8px;color:var(--t3);font-family:var(--mono);margin-top:3px">${hrs}h estimadas</div>
+    </div>`;
+  });
+  html+=`<button class="btn-add-member" onclick="openMember()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/><line x1="19" y1="5" x2="19" y2="9" stroke-width="2"/><line x1="17" y1="7" x2="21" y2="7" stroke-width="2"/></svg>
+    Agregar miembro<br><span style="font-size:9px;opacity:.6">al equipo del proyecto</span>
+  </button></div>`;
+  document.getElementById('teamWrap').innerHTML=html;
+}
+
+function updateGlobal(){
+  const all=Object.values(cards);
+  const done=all.filter(c=>c.col==='done').length;
+  const pct=all.length?Math.round(done/all.length*100):0;
+  document.getElementById('gpBar').style.width=pct+'%';
+  document.getElementById('gpPct').textContent=pct+'%';
+}
+
+function buildFilterResp(){
+  const sel=document.getElementById('fResp');
+  const cur=sel.value;
+  sel.innerHTML='<option value="">Todos</option>'+TEAM.map(m=>`<option value="${m.id}">${m.id}·${m.role}</option>`).join('');
+  sel.value=cur;
+}
+function buildFilterTag(){
+  const all=Object.values(cards);
+  const tags=[...new Set(all.flatMap(c=>c.tags||[]).filter(Boolean))].sort();
+  const sel=document.getElementById('fTag');
+  const cur=sel.value;
+  sel.innerHTML='<option value="">Etiquetas</option>'+tags.map(t=>`<option value="${t}">${t}</option>`).join('');
+  sel.value=cur;
+}
+function applyF(){render();}
+function togglePF(p,btn){
+  btn.classList.toggle('on');
+  if(prioF.has(p)) prioF.delete(p); else prioF.add(p);
+  render();
+}
+function setPhaseFilter(ph){
+  document.getElementById('fPhase').value=ph;
+  applyF();
+}
+
+// ─── NAVIGATION ───────────────────────────
+function goView(v,btn){
+  document.querySelectorAll('.nb').forEach(n=>n.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.vp').forEach(p=>p.classList.remove('show'));
+  document.getElementById('vp-'+v).classList.add('show');
+  cView=v; render();
+}
+function setSprint(idx,btn){
+  cSprint=idx;
+  document.getElementById('spChip').textContent=SNAMES[idx];
+  document.querySelectorAll('.stab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+}
+function jumpSprint(idx,btn){
+  cSprint=idx;
+  document.getElementById('spChip').textContent=SNAMES[idx];
+  document.querySelectorAll('.stab').forEach((t,i)=>t.classList.toggle('active',i===idx));
+  if(cView!=='board'){goView('board',document.querySelector('.nb'));} else render();
+}
+function toggleSB(){
+  document.getElementById('sb').classList.toggle('slim');
+}
+
+// ─── DRAG & DROP ──────────────────────────
+function dov(e){e.preventDefault();e.currentTarget.classList.add('dov');}
+function dlv(e){e.currentTarget.classList.remove('dov');}
+function ddr(e,col){
+  e.preventDefault();e.currentTarget.classList.remove('dov');
+  if(!dragId||cards[dragId]?.col===col) return;
+  cards[dragId].col=col;
+  if(col==='done') cards[dragId].progress=100;
+  if(col==='doing'&&cards[dragId].progress<5) cards[dragId].progress=15;
+  if(col==='todo') cards[dragId].progress=0;
+  render();
+  toast(`${dragId} → ${{todo:'Lista de tareas',doing:'En proceso',done:'Hecho'}[col]}`);
+  dragId=null;
+}
+
+// ════════════════════════════════════════════════════
+// TASK MODAL
+// ════════════════════════════════════════════════════
+function openNew(col='todo'){
+  editId=null;
+  document.getElementById('mhTtl').textContent='Nueva tarea';
+  document.getElementById('mhSub').textContent='Completa el formulario';
+  document.getElementById('mTabsRow').style.display='none';
+  mTab('form',document.querySelector('.mtab'));
+  resetForm();
+  document.getElementById('fCol').value=col;
+  document.getElementById('fSprint').value=String(cSprint);
+  document.getElementById('btnML').style.display='none';
+  document.getElementById('btnMR').style.display='none';
+  document.getElementById('btnSave').textContent='Crear tarea';
+  document.getElementById('taskOv').classList.add('open');
+  setTimeout(()=>document.getElementById('fTitle').focus(),200);
+}
+function openEdit(id){
+  const c=cards[id]; editId=id;
+  document.getElementById('mhTtl').textContent=`${c.id} · ${c.title}`;
+  document.getElementById('mhSub').textContent=`Sprint ${c.sprint+1} · ${PHLBL[c.phase]||c.phase} · ${c.pts||0}pts · ${c.hrs||0}h`;
+  document.getElementById('mTabsRow').style.display='flex';
+  mTab('form',document.querySelector('.mtab'));
+  fillForm(c);
+  const order=['todo','doing','done'];
+  const idx=order.indexOf(c.col);
+  const ml=document.getElementById('btnML'),mr=document.getElementById('btnMR');
+  ml.style.display=idx>0?'':'none';
+  mr.style.display=idx<2?'':'none';
+  mr.textContent=idx===0?'Iniciar →':'Completar →';
+  document.getElementById('btnSave').textContent='Guardar cambios';
+  document.getElementById('taskOv').classList.add('open');
+}
+function closeTask(){
+  document.getElementById('taskOv').classList.remove('open');
+  editId=null;
+}
+function mTab(tab,btn){
+  document.querySelectorAll('.mtab').forEach(t=>t.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  document.querySelectorAll('.mpanel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('mp-'+tab).classList.add('active');
+  if(tab==='detail'&&editId) fillDetail(cards[editId]);
+  if(tab==='subtasks') renderSubList();
+  if(tab==='checklist') renderCkList();
+  if(tab==='comments') renderCmtList();
+}
+
+function resetForm(){
+  ['fTitle','fDesc','fHU','fIni','fFin'].forEach(id=>document.getElementById(id).value='');
+  ['fEst','fPts','fHrs'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('fProg').value=0;
+  document.getElementById('fPctLbl').textContent='0%';
+  document.getElementById('fProgV').textContent='0%';
+  document.getElementById('fPhase2').value='a';
+  document.getElementById('fCol').value='todo';
+  setPrio('medium');
+  buildAsnGrid([]);
+  buildACList([]);
+  curTags=[]; renderTags();
+  tmpSubs=[]; tmpCk=[]; tmpCmts=[];
+  renderSubList(); renderCkList(); renderCmtList();
+}
+function fillForm(c){
+  document.getElementById('fTitle').value=c.title||'';
+  document.getElementById('fDesc').value=c.desc||'';
+  document.getElementById('fHU').value=c.hu||'';
+  document.getElementById('fIni').value=c.fechaIni||'';
+  document.getElementById('fFin').value=c.fechaFin||'';
+  document.getElementById('fEst').value=c.est||'';
+  document.getElementById('fPts').value=c.pts||'';
+  document.getElementById('fHrs').value=c.hrs||'';
+  document.getElementById('fProg').value=c.progress||0;
+  document.getElementById('fPctLbl').textContent=(c.progress||0)+'%';
+  document.getElementById('fProgV').textContent=(c.progress||0)+'%';
+  document.getElementById('fSprint').value=String(c.sprint);
+  document.getElementById('fPhase2').value=c.phase||'a';
+  document.getElementById('fCol').value=c.col||'todo';
+  setPrio(c.priority||'medium');
+  buildAsnGrid(c.resp||[]);
+  buildACList(c.ac||[]);
+  curTags=[...(c.tags||[])]; renderTags();
+  tmpSubs=(c.subtasks||[]).map(s=>({t:s.t,d:s.d}));
+  tmpCk=(c.checklist||[]).map(k=>({t:k.t,d:k.d,cat:k.cat||'general'}));
+  tmpCmts=(c.comments||[]).map(x=>({...x}));
+}
+function fillDetail(c){
+  document.getElementById('dvHU').textContent=c.hu||'—';
+  document.getElementById('dvDesc').textContent=c.desc||'—';
+  document.getElementById('dvIni').textContent=fmtDate(c.fechaIni);
+  document.getElementById('dvFin').textContent=fmtDate(c.fechaFin);
+  document.getElementById('dvEst').textContent=c.est?c.est+'d':'—';
+  document.getElementById('dvPts').textContent=c.pts?c.pts+'pts':'—';
+  document.getElementById('dvAC').innerHTML=(c.ac||[]).map(a=>`<li>${a}</li>`).join('');
+  document.getElementById('dvResp').textContent=(c.resp||[]).join(', ')||'—';
+  const ds=(c.subtasks||[]).filter(s=>s.d).length,ts=(c.subtasks||[]).length;
+  document.getElementById('dvSub').textContent=ts?`${ds}/${ts} completadas`:'Sin subtareas';
+  const dk=(c.checklist||[]).filter(k=>k.d).length,tk=(c.checklist||[]).length;
+  document.getElementById('dvCk').textContent=tk?`${dk}/${tk} pasos completados`:'Sin checklist';
+  document.getElementById('dvTags').innerHTML=(c.tags||[]).filter(Boolean).map(t=>`<span class="tag-pill">${t}</span>`).join('');
+}
+
+function saveTask(){
+  const title=document.getElementById('fTitle').value.trim();
+  if(!title){toast('El título es obligatorio');return;}
+  const prog=parseInt(document.getElementById('fProg').value)||0;
+  const col=document.getElementById('fCol').value;
+  const si=parseInt(document.getElementById('fSprint').value);
+  if(editId){
+    const c=cards[editId];
+    c.title=title; c.desc=document.getElementById('fDesc').value.trim();
+    c.hu=document.getElementById('fHU').value.trim();
+    c.fechaIni=document.getElementById('fIni').value;
+    c.fechaFin=document.getElementById('fFin').value;
+    c.est=parseInt(document.getElementById('fEst').value)||0;
+    c.pts=parseInt(document.getElementById('fPts').value)||0;
+    c.hrs=parseInt(document.getElementById('fHrs').value)||0;
+    c.progress=col==='done'?100:col==='todo'?0:prog;
+    c.col=col; c.sprint=si;
+    c.phase=document.getElementById('fPhase2').value;
+    c.priority=selPrio; c.resp=[...selAsn]; c.ac=getAC();
+    c.tags=[...curTags];
+    c.subtasks=tmpSubs.map(s=>({t:s.t,d:s.d}));
+    c.checklist=tmpCk.map(k=>({t:k.t,d:k.d,cat:k.cat}));
+    c.comments=[...tmpCmts];
+    toast(`"${title}" actualizada`);
+  } else {
+    const id='T'+(uid++);
+    cards[id]={id,title,
+      desc:document.getElementById('fDesc').value.trim(),
+      hu:document.getElementById('fHU').value.trim(),
+      fechaIni:document.getElementById('fIni').value,
+      fechaFin:document.getElementById('fFin').value,
+      est:parseInt(document.getElementById('fEst').value)||0,
+      pts:parseInt(document.getElementById('fPts').value)||0,
+      hrs:parseInt(document.getElementById('fHrs').value)||0,
+      progress:col==='done'?100:col==='todo'?0:prog,
+      col,sprint:si,
+      phase:document.getElementById('fPhase2').value,
+      priority:selPrio,resp:[...selAsn],ac:getAC(),
+      tags:[...curTags],
+      subtasks:tmpSubs.map(s=>({t:s.t,d:s.d})),
+      checklist:tmpCk.map(k=>({t:k.t,d:k.d,cat:k.cat})),
+      comments:[...tmpCmts],
+    };
+    toast(`"${title}" creada`);
+  }
+  cSprint=si;
+  document.querySelectorAll('.stab').forEach((t,i)=>t.classList.toggle('active',i===si));
+  document.getElementById('spChip').textContent=SNAMES[si];
+  closeTask(); render();
+}
+function moveCard(dir){
+  if(!editId) return;
+  const order=['todo','doing','done'];
+  const idx=order.indexOf(cards[editId].col);
+  if(dir==='right'&&idx<2) cards[editId].col=order[idx+1];
+  if(dir==='left'&&idx>0)  cards[editId].col=order[idx-1];
+  if(cards[editId].col==='done') cards[editId].progress=100;
+  if(cards[editId].col==='doing'&&cards[editId].progress<5) cards[editId].progress=15;
+  if(cards[editId].col==='todo') cards[editId].progress=0;
+  toast(`${editId} → ${{todo:'Lista de tareas',doing:'En proceso',done:'Hecho'}[cards[editId].col]}`);
+  closeTask(); render();
+}
+
+// ─── FORM HELPERS ─────────────────────────
+function syncProg(v){
+  document.getElementById('fPctLbl').textContent=v+'%';
+  document.getElementById('fProgV').textContent=v+'%';
+}
+function setPrio(p){
+  selPrio=p;
+  ['high','medium','low'].forEach(x=>{
+    const el=document.getElementById('po-'+x);
+    if(el) el.classList.toggle('on',x===p);
+  });
+}
+function buildAsnGrid(sel=[]){
+  selAsn=new Set(sel);
+  document.getElementById('asnGrid').innerHTML=TEAM.map(m=>`
+    <div class="ap ${sel.includes(m.id)?'on':''}" id="ap-${m.id}" onclick="toggleAsn('${m.id}')">
+      <div class="ap-av" style="background:${m.bg};color:${m.color}">${m.id}</div>
+      <div class="ap-lbl">${m.role.split(' ')[0]}</div>
+    </div>`).join('');
+}
+function toggleAsn(id){
+  const el=document.getElementById('ap-'+id);
+  if(selAsn.has(id)){selAsn.delete(id);el.classList.remove('on');}
+  else{selAsn.add(id);el.classList.add('on');}
+}
+function buildACList(items=[]){
+  document.getElementById('acList').innerHTML='';
+  items.forEach(txt=>appendAC(txt));
+}
+function addAC(){appendAC('');}
+function appendAC(val=''){
+  const list=document.getElementById('acList');
+  const row=document.createElement('div'); row.className='ac-item';
+  row.innerHTML=`<input type="text" placeholder="Criterio de aceptación..." value="${val}"><button class="btn-del" onclick="this.parentNode.remove()">×</button>`;
+  list.appendChild(row);
+  if(!val) row.querySelector('input').focus();
+}
+function getAC(){return[...document.querySelectorAll('#acList .ac-item input')].map(i=>i.value.trim()).filter(Boolean);}
+
+// ─── TAGS ─────────────────────────────────
+function addTag(){
+  const inp=document.getElementById('fTagIn');
+  const val=inp.value.trim();
+  if(!val||curTags.includes(val)) return;
+  curTags.push(val); inp.value=''; renderTags();
+}
+function renderTags(){
+  document.getElementById('fTagsDisp').innerHTML=curTags.map(t=>`<span class="tag-pill" onclick="removeTag('${t}')">${t} ×</span>`).join('');
+}
+function removeTag(t){curTags=curTags.filter(x=>x!==t);renderTags();}
+
+// ─── SUBTASKS ─────────────────────────────
+function renderSubList(){
+  document.getElementById('subList').innerHTML=tmpSubs.map((s,i)=>`
+    <div class="sub-item">
+      <input type="checkbox" class="sub-cb" ${s.d?'checked':''} onchange="tmpSubs[${i}].d=this.checked;syncSubProg()">
+      <span class="sub-txt ${s.d?'dk':''}">${s.t}</span>
+      <button class="sub-del" onclick="tmpSubs.splice(${i},1);renderSubList()">×</button>
+    </div>`).join('');
+  syncSubProg();
+}
+function syncSubProg(){
+  const d=tmpSubs.filter(s=>s.d).length, t=tmpSubs.length;
+  const pct=t?Math.round(d/t*100):parseInt(document.getElementById('fProg').value)||0;
+  if(t){document.getElementById('fProg').value=pct; syncProg(pct);}
+}
+function addSub(){
+  const inp=document.getElementById('subIn'), val=inp.value.trim(); if(!val) return;
+  tmpSubs.push({t:val,d:false}); inp.value=''; renderSubList();
+}
+
+// ─── CHECKLIST ────────────────────────────
+function renderCkList(){
+  const d=tmpCk.filter(k=>k.d).length, t=tmpCk.length;
+  const ckWrap=document.getElementById('ckList');
+  ckWrap.innerHTML=`${t?`<div style="font-size:9px;color:var(--t3);font-family:var(--mono);margin-bottom:7px">${d}/${t} pasos · ${t?Math.round(d/t*100):0}% completado</div>`:''}
+  ${tmpCk.map((k,i)=>{
+    const catCol=CK_COLORS[k.cat]||CK_COLORS.general;
+    const catTxt=CK_TEXT[k.cat]||CK_TEXT.general;
+    return`<div class="ck-item">
+      <input type="checkbox" class="ck-cb" ${k.d?'checked':''} onchange="tmpCk[${i}].d=this.checked;renderCkList()">
+      <span class="ck-txt ${k.d?'dk':''}">${k.t}</span>
+      <span class="ck-cat" style="background:${catCol};color:${catTxt}">${k.cat||'general'}</span>
+      <button class="ck-del" onclick="tmpCk.splice(${i},1);renderCkList()">×</button>
+    </div>`;
+  }).join('')}`;
+}
+function addCk(){
+  const inp=document.getElementById('ckIn'), val=inp.value.trim(); if(!val) return;
+  const cat=document.getElementById('ckCat').value;
+  tmpCk.push({t:val,d:false,cat}); inp.value=''; renderCkList();
+}
+
+// ─── COMMENTS ─────────────────────────────
+function renderCmtList(){
+  document.getElementById('cmtList').innerHTML=tmpCmts.map(c=>{
+    const m=TEAM.find(t=>t.id===c.a)||{bg:'#222',color:'#aaa',name:c.a,role:''};
+    return`<div class="cmt-item">
+      <div class="cmt-av" style="background:${m.bg};color:${m.color}">${c.a}</div>
+      <div class="cmt-body">
+        <div class="cmt-meta"><strong style="color:var(--t2)">${m.name}</strong> · ${c.ts||'ahora'}</div>
+        <div class="cmt-text">${c.txt}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+function addCmt(){
+  const inp=document.getElementById('cmtIn'), val=inp.value.trim(); if(!val) return;
+  const author=selAsn.size?[...selAsn][0]:'SM';
+  tmpCmts.push({a:author,txt:val,ts:'Ahora'});
+  if(editId) cards[editId].comments=[...tmpCmts];
+  inp.value=''; renderCmtList();
+}
+
+// ─── MEMBER MODAL ─────────────────────────
+const SWATCHES=[
+  {bg:'#1a1a4a',c:'#a5b4fc'},{bg:'#2a1515',c:'#ff7070'},{bg:'#1a2a15',c:'#86efac'},
+  {bg:'#2a2010',c:'#fcd34d'},{bg:'#1a2828',c:'#67e8f9'},{bg:'#201528',c:'#c4b5fd'},
+  {bg:'#281a14',c:'#f0a878'},{bg:'#162018',c:'#a8e890'},{bg:'#251a0a',c:'#f0c870'},
+  {bg:'#2a1020',c:'#e880b0'},{bg:'#1a2230',c:'#7dd3fc'},{bg:'#201820',c:'#f9a8d4'},
+];
+function buildSwatches(){
+  document.getElementById('colorSwatches').innerHTML=SWATCHES.map((s,i)=>`
+    <div class="swatch ${i===0?'sel':''}" onclick="pickColor(this,'${s.bg}','${s.c}')"
+      style="background:${s.bg};border-color:${i===0?s.c:'transparent'}"></div>`).join('');
+  selMC=SWATCHES[0];
+}
+function pickColor(el,bg,c){
+  document.querySelectorAll('.swatch').forEach(s=>{s.classList.remove('sel');s.style.borderColor='transparent';});
+  el.classList.add('sel'); el.style.borderColor=c;
+  selMC={bg,color:c};
+}
+function openMember(){buildSwatches();document.getElementById('memberOv').classList.add('open');}
+function closeMember(){document.getElementById('memberOv').classList.remove('open');}
+function saveMember(){
+  const name=document.getElementById('mName').value.trim();
+  const id=document.getElementById('mId').value.trim().toUpperCase();
+  const role=document.getElementById('mRole').value.trim()||'Miembro';
+  if(!name||!id){toast('Nombre y siglas son obligatorios');return;}
+  if(TEAM.find(m=>m.id===id)){toast(`Las siglas "${id}" ya existen`);return;}
+  TEAM.push({id,name,role,bg:selMC.bg,color:selMC.color});
+  toast(`${name} agregado al equipo`);
+  closeMember(); buildAsnGrid([...selAsn]); renderTeam();
+}
+
+// ─── UTILS ────────────────────────────────
+function trunc(s,n){if(!s)return'';return s.length>n?s.slice(0,n)+'…':s;}
+function fmtDate(d){
+  if(!d)return'—';
+  const[y,m,day]=d.split('-');
+  return`${parseInt(day)} ${'Ene Feb Mar Abr May Jun Jul Ago Sep Oct Nov Dic'.split(' ')[parseInt(m)-1]} ${y}`;
+}
+let tT=null;
+function toast(msg){
+  const el=document.getElementById('toast');
+  document.getElementById('toastTxt').textContent=msg;
+  el.classList.add('show');
+  if(tT) clearTimeout(tT);
+  tT=setTimeout(()=>el.classList.remove('show'),2800);
+}
+
+// ─── INIT ─────────────────────────────────
+initData();
+render();
+</script>
+</body>
+</html>
